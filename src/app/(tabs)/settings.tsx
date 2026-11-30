@@ -2,7 +2,9 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
+import { AboutCard } from '@/components/about-card';
 import { Card } from '@/components/card';
+import { DriveCard } from '@/components/drive-card';
 import { sectionIcons } from '@/components/kinds';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -29,6 +31,8 @@ export default function Settings() {
           </Pressable>
         ))}
       </View>
+      <DriveCard />
+      <AboutCard />
     </Screen>
   );
 }

@@ -5,12 +5,14 @@ import Animated, { FadeInRight } from 'react-native-reanimated';
 
 import { Button } from '@/components/button';
 import { SectionForm } from '@/components/form/section-form';
+import { DriveCard } from '@/components/drive-card';
 import { sectionIcons } from '@/components/kinds';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { WeekPreview } from '@/components/week-preview';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { googleAvailable } from '@/lib/google-auth';
 import { startingStage } from '@/lib/plan';
 import { useProfile } from '@/lib/profile-store';
 import { sectionError, sectionIds } from '@/lib/sections';
@@ -76,6 +78,8 @@ export default function Onboarding() {
         </View>
       }>
       <Animated.View entering={FadeInRight.duration(250)} style={styles.body}>
+        {/* En un móvil nuevo se puede recuperar la copia sin repetir las preguntas. */}
+        {step === 0 && googleAvailable && <DriveCard />}
         {id ? (
           <>
             <View style={[styles.hero, { backgroundColor: theme.accentSoft }]}>

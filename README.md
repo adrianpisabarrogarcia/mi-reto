@@ -17,6 +17,14 @@ Hecha con [Expo](https://expo.dev) (React Native) y TypeScript. Los datos se gua
 
 Recordatorios y datos del reloj mediante Health Connect.
 
+## Copia en Google Drive
+
+Solo funciona en la versión propia de Android. En un proyecto de Google Cloud hay que:
+
+1. Activar la API de Google Drive.
+2. Configurar la pantalla de consentimiento con el permiso `.../auth/drive.appdata`.
+3. Crear un cliente OAuth de tipo Android con el paquete `com.mireto.app` y la huella SHA-1 de la clave con la que se firma la app.
+
 ## Cómo arrancarla
 
 ```bash

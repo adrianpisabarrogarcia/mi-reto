@@ -2,6 +2,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { useColorScheme } from 'react-native';
 
 import { useTheme } from '@/hooks/use-theme';
+import { DriveSyncProvider } from '@/lib/drive-sync';
 import { ProfileProvider, useProfile } from '@/lib/profile-store';
 
 function Navigator() {
@@ -30,9 +31,13 @@ export default function RootLayout() {
   };
   return (
     <ThemeProvider value={theme}>
-      <ProfileProvider>
-        <Navigator />
-      </ProfileProvider>
+      <DriveSyncProvider>
+        {(revision) => (
+          <ProfileProvider key={revision}>
+            <Navigator />
+          </ProfileProvider>
+        )}
+      </DriveSyncProvider>
     </ThemeProvider>
   );
 }

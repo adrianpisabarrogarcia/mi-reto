@@ -13,6 +13,7 @@ import { ThemedText } from '@/components/themed-text';
 import { itemTime, TimelineRow } from '@/components/timeline-row';
 import { FeaturedColors, KindColors, Spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/use-now';
+import { useDriveSync } from '@/lib/drive-sync';
 import { withDishes } from '@/lib/menu';
 import { buildWeek, MAX_STAGE } from '@/lib/plan';
 import { useProfile } from '@/lib/profile-store';
@@ -23,6 +24,7 @@ import { formatKg } from '@/lib/weight';
 export default function Today() {
   const { profile, progress, stage, answerReview, history, toggleDone, menu, weights } = useProfile();
   const now = useNow();
+  const drive = useDriveSync();
   if (!profile) return null;
 
   const { today } = strings;
@@ -60,6 +62,14 @@ export default function Today() {
           </ThemedText>
         </View>
       </Card>
+
+      {drive.status === 'conflict' && (
+        <Pressable accessibilityRole="button" onPress={() => router.push('/settings')}>
+          <Card>
+            <ThemedText type="smallBold">⚠️ {strings.drive.conflictNotice}</ThemedText>
+          </Card>
+        </Pressable>
+      )}
 
       <Pressable accessibilityRole="button" onPress={() => router.push('/weight')}>
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
