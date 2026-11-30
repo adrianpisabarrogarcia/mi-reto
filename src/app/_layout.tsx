@@ -4,10 +4,10 @@ import { useColorScheme } from 'react-native';
 
 import { useTheme } from '@/hooks/use-theme';
 import { DriveSyncProvider } from '@/lib/drive-sync';
-import { applyThemeMode, loadThemeMode } from '@/lib/theme-mode';
+import { restoreThemeMode } from '@/lib/theme-mode';
 import { ProfileProvider, useProfile } from '@/lib/profile-store';
 
-applyThemeMode(loadThemeMode());
+restoreThemeMode();
 
 function Navigator() {
   const onboarded = useProfile().profile !== null;
