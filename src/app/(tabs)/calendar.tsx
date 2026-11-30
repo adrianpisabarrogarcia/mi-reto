@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -8,12 +9,13 @@ import { ThemedText } from '@/components/themed-text';
 import { TimelineRow } from '@/components/timeline-row';
 import { LevelColors, Spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/use-now';
-import { countDone, dayItems, dayPercent, dayStatus, levels } from '@/lib/history';
+import { countDone, dayItems, dayPercent, dayStatus, levels, withWeighIn } from '@/lib/history';
 import { withDishes } from '@/lib/menu';
 import { buildWeek } from '@/lib/plan';
 import { useProfile } from '@/lib/profile-store';
 import { dateKey, weekday } from '@/lib/progress';
 import { strings } from '@/lib/strings';
+import { withWeightDetail } from '@/lib/weigh-in';
 
 const parseDate = (key: string) => {
   const [year, month, day] = key.split('-').map(Number);
@@ -21,7 +23,7 @@ const parseDate = (key: string) => {
 };
 
 export default function Calendar() {
-  const { profile, stage, history, toggleDone, markDay, menu } = useProfile();
+  const { profile, stage, history, toggleDone, markDay, menu, weights } = useProfile();
   const today = dateKey(useNow());
   const [selected, setSelected] = useState(today);
   const [month, setMonth] = useState(() => parseDate(today));
@@ -31,13 +33,15 @@ export default function Calendar() {
   const week = buildWeek(profile, stage);
   const itemsOf = (date: string) =>
     dayItems(history[date], date, today, withDishes(week[weekday(parseDate(date))].items, menu[date]));
-  const statusOf = (date: string) => dayStatus(history[date], itemsOf(date));
+  const recordOf = (date: string) => withWeighIn(history[date], weights[date] !== undefined);
+  const statusOf = (date: string) => dayStatus(recordOf(date), itemsOf(date));
 
   const percentOf = (date: string) =>
-    statusOf(date) === 'empty' ? null : dayPercent(history[date], itemsOf(date));
+    statusOf(date) === 'empty' ? null : dayPercent(recordOf(date), itemsOf(date));
 
   const monthPrefix = dateKey(month).slice(0, 8);
-  const percents = Object.keys(history)
+  // Incluye los días en los que solo se apuntó el peso.
+  const percents = [...new Set([...Object.keys(history), ...Object.keys(weights)])]
     .filter((date) => date.startsWith(monthPrefix) && date <= today)
     .map(percentOf)
     .filter((percent) => percent !== null);
@@ -52,7 +56,7 @@ export default function Calendar() {
     setSelected(today.startsWith(key.slice(0, 8)) ? today : key);
   };
 
-  const record = history[selected];
+  const record = recordOf(selected);
   const items = itemsOf(selected);
   const isFuture = selected > today;
 
@@ -90,7 +94,7 @@ export default function Calendar() {
             ? calendar.future
             : `${calendar.status[statusOf(selected)]} · ${strings.today.progress(countDone(record, items), items.length)}`}
         </ThemedText>
-        {selected < today && !record?.items && (
+        {selected < today && !history[selected]?.items && (
           <ThemedText type="small" themeColor="textSecondary">{calendar.estimated}</ThemedText>
         )}
       </View>
@@ -105,13 +109,18 @@ export default function Calendar() {
             {items.map((item) => (
               <TimelineRow
                 key={item.id}
-                item={item}
+                item={withWeightDetail([item], weights[selected])[0]}
                 done={record?.done.includes(item.id) ?? false}
-                onToggle={() => toggleDone(selected, items, item.id)}
+                onToggle={() => {
+                  // Sin peso apuntado, se abre Peso en ese día.
+                  const needsWeight = item.id === 'weight' && (!record?.done.includes(item.id) || weights[selected] !== undefined);
+                  if (needsWeight) router.push({ pathname: '/weight', params: { date: selected } });
+                  else toggleDone(selected, items, item.id);
+                }}
               />
             ))}
           </View>
-          {record && (
+          {history[selected] && (
             <View style={{ flexDirection: 'row' }}>
               <Button secondary label={calendar.clear} onPress={() => markDay(selected, items, 'clear')} />
             </View>

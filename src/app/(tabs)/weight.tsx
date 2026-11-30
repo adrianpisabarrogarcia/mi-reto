@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -8,7 +9,7 @@ import { Input } from '@/components/form/controls';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { WeightGoalCard } from '@/components/weight-goal';
-import { WeightChart } from '@/components/weight-chart';
+import { WeightInsights } from '@/components/weight-insights';
 import { Spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/use-now';
 import { useTheme } from '@/hooks/use-theme';
@@ -16,9 +17,8 @@ import { addDays } from '@/lib/menu';
 import { useProfile } from '@/lib/profile-store';
 import { dateKey } from '@/lib/progress';
 import { strings } from '@/lib/strings';
-import { entries, formatChange, formatKg, parseWeight, weekAverage } from '@/lib/weight';
+import { entries, formatKg, parseWeight } from '@/lib/weight';
 
-const CHART_ENTRIES = 30;
 const LIST_ENTRIES = 60;
 
 const readable = (date: string) => {
@@ -30,9 +30,21 @@ export default function WeightScreen() {
   const { weights, saveWeight, goal } = useProfile();
   const theme = useTheme();
   const today = dateKey(useNow());
-  const [date, setDate] = useState(today);
+  // null = hoy, para que la pestaña no se quede en el día anterior al pasar la medianoche.
+  const [chosen, setDate] = useState<string | null>(null);
+  const date = chosen ?? today;
+  // Desde el calendario se puede pedir un día concreto.
+  const { date: asked } = useLocalSearchParams<{ date?: string }>();
+  const [seen, setSeen] = useState<string | undefined>(undefined);
   // null = sin tocar: se muestra lo que ya hay guardado para esa fecha.
   const [typed, setTyped] = useState<string | null>(null);
+  if (asked !== seen) {
+    setSeen(asked);
+    if (asked && asked <= today) {
+      setDate(asked);
+      setTyped(null);
+    }
+  }
 
   const texts = strings.weight;
   const saved = weights[date];
@@ -40,10 +52,9 @@ export default function WeightScreen() {
   const kg = parseWeight(text);
   const list = entries(weights);
   const latest = list.at(-1);
-  const average = latest ? weekAverage(weights, latest.date) : null;
 
   const goTo = (next: string) => {
-    setDate(next);
+    setDate(next === today ? null : next);
     setTyped(null);
   };
   const arrow = (delta: number, label: string, disabled: boolean) => (
@@ -58,7 +69,7 @@ export default function WeightScreen() {
   );
 
   return (
-    <Screen edges={['bottom']} title={texts.title} help={texts.help}>
+    <Screen edges={['top']} title={texts.title} help={texts.help}>
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           {arrow(-1, texts.previousDay, false)}
@@ -97,15 +108,8 @@ export default function WeightScreen() {
 
       {latest ? (
         <>
-          <Card>
-            <ThemedText type="smallBold">{texts.latest(formatKg(latest.kg))}</ThemedText>
-            {average !== null && <ThemedText type="small">{texts.average(formatKg(average))}</ThemedText>}
-            {list.length > 1 && (
-              <ThemedText type="small">{texts.change(formatChange(latest.kg - list[0].kg))}</ThemedText>
-            )}
-            <WeightChart target={goal?.target} list={list.slice(-CHART_ENTRIES)} label={texts.latest(formatKg(latest.kg))} />
-            <ThemedText type="small" themeColor="textSecondary">{texts.chartHelp}{goal ? ` ${strings.goal.chartHelp}` : ''}</ThemedText>
-          </Card>
+          <WeightInsights list={list} today={today} target={goal?.target} />
+          <ThemedText style={{ fontSize: 20, fontWeight: 700 }}>{texts.history}</ThemedText>
           <View style={{ gap: Spacing.two }}>
             {list.slice(-LIST_ENTRIES).reverse().map((entry) => (
               <Pressable key={entry.date} accessibilityRole="button" onPress={() => goTo(entry.date)}>

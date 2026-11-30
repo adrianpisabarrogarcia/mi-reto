@@ -83,20 +83,20 @@ export function goalProgress(goal: WeightGoal, current: number, today: string) {
   return { ratio: reached ? 1 : ratio, remaining: Math.abs(goal.target - current), daysLeft, pace, status };
 }
 
-/** Coloca cada registro en el gráfico según su fecha y su peso. */
-export function chartPoints(list: WeightEntry[], width: number, height: number, pad: number, target?: number) {
-  if (!list.length) return [];
+type Padding = { left: number; right: number; top: number; bottom: number };
+
+/** Convierte fechas y kilos en posiciones del gráfico, con tres marcas en el eje. */
+export function chartScale(list: WeightEntry[], width: number, height: number, pad: Padding, extra: number[] = []) {
   const first = dayNumber(list[0].date);
   const span = dayNumber(list[list.length - 1].date) - first;
-  const values = list.map((e) => e.kg);
-  if (target !== undefined) values.push(target);
+  const values = [...list.map((e) => e.kg), ...extra];
   const middle = (Math.min(...values) + Math.max(...values)) / 2;
   // Al menos 2 kg de escala, para no exagerar cambios pequeños.
   const range = Math.max(2, Math.max(...values) - Math.min(...values));
-  const yOf = (kg: number) => height / 2 - ((kg - middle) / range) * (height - 2 * pad);
-  return list.map((e) => ({
-    x: span ? pad + ((dayNumber(e.date) - first) / span) * (width - 2 * pad) : width / 2,
-    y: yOf(e.kg),
-    targetY: target === undefined ? undefined : yOf(target),
-  }));
+  const inner = { width: width - pad.left - pad.right, height: height - pad.top - pad.bottom };
+  return {
+    x: (date: string) => pad.left + (span ? ((dayNumber(date) - first) / span) * inner.width : inner.width / 2),
+    y: (kg: number) => pad.top + inner.height / 2 - ((kg - middle) / range) * inner.height,
+    ticks: [middle - range / 2, middle, middle + range / 2],
+  };
 }

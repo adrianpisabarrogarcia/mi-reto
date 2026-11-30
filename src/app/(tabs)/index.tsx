@@ -13,7 +13,7 @@ import { ProgressRing } from '@/components/progress-ring';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { itemTime, TimelineRow } from '@/components/timeline-row';
-import { FeaturedColors, KindColors, Spacing } from '@/constants/theme';
+import { FeaturedColors, Spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/use-now';
 import { useDriveSync } from '@/lib/drive-sync';
 import { withDishes } from '@/lib/menu';
@@ -21,7 +21,8 @@ import { buildWeek, MAX_STAGE } from '@/lib/plan';
 import { useProfile } from '@/lib/profile-store';
 import { dateKey, needsReview, weekday } from '@/lib/progress';
 import { strings } from '@/lib/strings';
-import { formatKg } from '@/lib/weight';
+import { withWeighIn } from '@/lib/history';
+import { withWeightDetail } from '@/lib/weigh-in';
 
 export default function Today() {
   const { profile, progress, stage, answerReview, history, toggleDone, menu, weights } = useProfile();
@@ -35,7 +36,7 @@ export default function Today() {
   const date = dateKey(now);
   const dayPlan = buildWeek(profile, stage)[weekday(now)];
   const plan = { ...dayPlan, items: withDishes(dayPlan.items, menu[date]) };
-  const done = history[date]?.done ?? [];
+  const done = withWeighIn(history[date], weights[date] !== undefined)?.done ?? [];
   const total = plan.items.length;
   const completed = plan.items.filter((item) => done.includes(item.id)).length;
 
@@ -46,6 +47,9 @@ export default function Today() {
   const featured = current ?? pending.find((i) => i.start > minute);
 
   const toggle = (itemId: string) => {
+    // Pesarte se completa apuntando el peso.
+    if (itemId === 'weight' && !done.includes(itemId)) return router.push('/weight');
+    if (itemId === 'weight' && weights[date] !== undefined) return router.push('/weight');
     if (!done.includes(itemId)) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     toggleDone(date, plan.items, itemId);
     const completes = !done.includes(itemId) && completed + 1 === total;
@@ -77,19 +81,6 @@ export default function Today() {
           </Card>
         </Pressable>
       )}
-
-      <Pressable accessibilityRole="button" onPress={() => router.push('/weight')}>
-        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
-          <Ionicons name="scale-outline" size={28} color={KindColors.sport} />
-          <View style={{ flex: 1 }}>
-            <ThemedText type="smallBold">{strings.weight.card}</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {weights[date] === undefined ? strings.weight.pending : `${formatKg(weights[date])} kg`}
-            </ThemedText>
-          </View>
-          <Ionicons name="chevron-forward" size={20} color={KindColors.sport} />
-        </Card>
-      </Pressable>
 
       {featured && (
         <Animated.View key={featured.id} entering={FadeInDown}>
@@ -138,7 +129,7 @@ export default function Today() {
       <ThemedText style={{ fontSize: 20, fontWeight: 700 }}>{today.plan}</ThemedText>
       <View style={{ gap: Spacing.two }}>
         {plan.items.map((item) => (
-          <TimelineRow key={item.id} item={item} done={done.includes(item.id)} onToggle={() => toggle(item.id)} />
+          <TimelineRow key={item.id} item={withWeightDetail([item], weights[date])[0]} done={done.includes(item.id)} onToggle={() => toggle(item.id)} />
         ))}
       </View>
     </Screen>

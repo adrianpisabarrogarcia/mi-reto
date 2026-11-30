@@ -11,7 +11,7 @@ Hecha con [Expo](https://expo.dev) (React Native) y TypeScript. Los datos se gua
 - Pantalla **Hoy** para marcar lo completado.
 - **Menú** semanal con platos reutilizables y copia de la semana anterior.
 - Tema claro, oscuro o automático, ilustraciones propias y animaciones.
-- Registro diario del peso, con gráfico y objetivo con fecha.
+- Pestaña de peso con registro diario, gráfico por periodos, tendencia, medias por mes y objetivo con fecha.
 - **Calendario** con el cumplimiento de cada día.
 
 ## Pendiente

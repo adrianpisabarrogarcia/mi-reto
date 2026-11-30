@@ -12,7 +12,7 @@ import { formatTime } from '@/lib/profile';
 import { strings } from '@/lib/strings';
 
 export const itemTime = (item: PlanItem) =>
-  item.kind === 'wake' || item.kind === 'bed' || item.kind === 'meal'
+  item.kind === 'wake' || item.kind === 'weight' || item.kind === 'bed' || item.kind === 'meal'
     ? formatTime(item.start % 1440)
     : `${formatTime(item.start % 1440)} – ${formatTime(item.end % 1440)}`;
 

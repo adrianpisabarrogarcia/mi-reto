@@ -1,6 +1,6 @@
 import type { Activity, Day, DayPeriod, Profile, Time } from './profile';
 
-export type Kind = 'wake' | 'work' | 'partner' | 'meal' | 'sport' | 'chore' | 'bed';
+export type Kind = 'wake' | 'weight' | 'work' | 'partner' | 'meal' | 'sport' | 'chore' | 'bed';
 
 /** `start` y `end` son minutos desde las 00:00 del día; pueden pasar de 1440 tras medianoche. */
 export type PlanItem = {
@@ -71,6 +71,8 @@ function fixedItems(profile: Profile, day: Day): PlanItem[] {
   const { wake, bed } = sleepOf(profile, day);
   const items: PlanItem[] = [
     { id: 'wake', kind: 'wake', start: wake, end: wake },
+    // Pesarse al levantarse, antes del desayuno.
+    { id: 'weight', kind: 'weight', start: wake, end: wake },
     { id: 'bed', kind: 'bed', start: bed, end: bed },
   ];
   for (const kind of ['work', 'partner'] as const) {
@@ -90,7 +92,7 @@ function fixedItems(profile: Profile, day: Day): PlanItem[] {
 /** Tramos ya ocupados, con su margen, incluido el trabajo nocturno del día anterior. */
 function busyBlocks(profile: Profile, day: Day, items: PlanItem[], forSport: boolean): Block[] {
   const blocks = items
-    .filter((i) => i.kind !== 'wake' && i.kind !== 'bed')
+    .filter((i) => i.kind !== 'wake' && i.kind !== 'weight' && i.kind !== 'bed')
     .map((i) => {
       const heavy = forSport && (i.id === 'meal:lunch' || i.id === 'meal:dinner');
       return { start: i.start - GAP, end: i.end + (heavy ? AFTER_MAIN_MEAL : GAP) };

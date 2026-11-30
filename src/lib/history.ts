@@ -11,6 +11,12 @@ export type DayAction = 'all' | 'missed' | 'clear';
 export const dayItems = (record: DayRecord | undefined, date: string, today: string, plan: PlanItem[]) =>
   date < today && record?.items ? record.items : plan;
 
+/** Si ese día hay un peso apuntado, «Pesarte» cuenta como hecho. */
+export function withWeighIn(record: DayRecord | undefined, weighed: boolean): DayRecord | undefined {
+  if (!weighed || record?.done.includes('weight')) return record;
+  return { ...record, done: [...(record?.done ?? []), 'weight'] };
+}
+
 export const countDone = (record: DayRecord | undefined, items: PlanItem[]) =>
   items.filter((item) => record?.done.includes(item.id)).length;
 

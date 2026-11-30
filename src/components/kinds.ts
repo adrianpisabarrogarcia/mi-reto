@@ -10,6 +10,7 @@ export type IconName = ComponentProps<typeof Ionicons>['name'];
 
 export const kindIcons: Record<Kind, IconName> = {
   wake: 'sunny',
+  weight: 'scale-outline',
   work: 'briefcase',
   partner: 'heart',
   meal: 'restaurant',

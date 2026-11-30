@@ -19,6 +19,10 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Label>{strings.tabs.menu}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="fork.knife" md="restaurant" />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="weight">
+        <NativeTabs.Trigger.Label>{strings.tabs.weight}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="chart.line.uptrend.xyaxis" md="monitor_weight" />
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="calendar">
         <NativeTabs.Trigger.Label>{strings.tabs.calendar}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />

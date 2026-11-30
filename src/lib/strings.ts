@@ -1,5 +1,5 @@
 export const strings = {
-  tabs: { today: 'Hoy', menu: 'Menú', calendar: 'Calendario', settings: 'Ajustes' },
+  tabs: { today: 'Hoy', menu: 'Menú', weight: 'Peso', calendar: 'Calendario', settings: 'Ajustes' },
   common: {
     back: 'Atrás',
     next: 'Siguiente',
@@ -63,6 +63,7 @@ export const strings = {
   },
   kinds: {
     wake: 'Levantarte',
+    weight: 'Pesarte',
     work: 'Trabajo',
     partner: 'Tiempo en pareja',
     meal: 'Comida',
@@ -113,8 +114,7 @@ export const strings = {
   weight: {
     title: 'Mi peso',
     help: 'Apunta tu peso. Se guarda en este móvil y, si activas la copia, en tu Google Drive.',
-    card: 'Peso de hoy',
-    pending: 'Sin apuntar · toca para añadirlo',
+    pending: 'Toca para apuntar tu peso',
     today: 'Hoy',
     previousDay: 'Día anterior',
     nextDay: 'Día siguiente',
@@ -122,10 +122,25 @@ export const strings = {
     invalid: 'Escribe un peso en kg, con un decimal como mucho.',
     save: 'Guardar peso',
     remove: 'Borrar el peso de este día',
-    latest: (kg: string) => `Último: ${kg} kg`,
-    average: (kg: string) => `Media de sus últimos 7 días: ${kg} kg`,
-    change: (kg: string) => `Desde el primer registro: ${kg} kg`,
-    chartHelp: 'Últimos 30 registros. El peso varía de un día a otro: fíjate más en la tendencia.',
+    stats: { latest: 'Último', week: 'Media de 7 días', total: 'Desde el inicio', streak: 'Racha apuntando' },
+    days: (count: number) => (count === 1 ? '1 día' : `${count} días`),
+    records: (count: number) => (count === 1 ? '1 registro' : `${count} registros`),
+    ranges: { week: '7 días', month: '30 días', quarter: '3 meses', year: '1 año', all: 'Todo' },
+    legend: { weight: 'Peso', average: 'Media de 7 días', goal: 'Objetivo' },
+    chartLabel: 'Gráfico del peso. Toca un punto para ver su dato.',
+    point: (date: string, kg: string, average: string) => `${date}: ${kg} kg · media ${average} kg`,
+    rangeSummary: (min: string, max: string, average: string, change: string, count: number) =>
+      `Mínimo ${min} · Máximo ${max}\nMedia ${average} · Cambio ${change} · Registros: ${count}`,
+    emptyRange: 'No hay registros en este periodo.',
+    trendTitle: 'Tendencia',
+    trendPending: 'Hacen falta al menos 5 registros repartidos en 14 días o más.',
+    trend: (kg: string) => `En los últimos 3 meses: ${kg} kg por semana de media.`,
+    tooFast: 'Estás bajando más de 1 kg por semana de media. Coméntalo con un médico o un dietista-nutricionista.',
+    estimate: (date: string) =>
+      `Si la tendencia siguiera igual, llegarías a tu objetivo hacia el ${date}. Es una estimación, no una previsión segura.`,
+    monthsTitle: 'Media por mes',
+    history: 'Registros',
+    chartHelp: 'El peso varía de un día a otro: fíjate más en la tendencia.',
     empty: 'Apunta tu peso para empezar el seguimiento y ponerte un objetivo.',
   },
   goal: {
@@ -151,7 +166,6 @@ export const strings = {
     expired: (kg: string) => `La fecha ha llegado y faltan ${kg} kg. Puedes ponerte un nuevo plazo.`,
     behind: (date: string) =>
       `Llegar en esa fecha ya pediría ir demasiado rápido. No fuerces: cambia el plazo, por ejemplo al ${date}.`,
-    chartHelp: 'La línea discontinua es tu objetivo.',
   },
   ai: {
     title: 'Proponer menú con IA (en pruebas)',
