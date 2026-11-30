@@ -3,9 +3,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Card } from '@/components/card';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing, StatusColors } from '@/constants/theme';
+import { LevelColors, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { monthGrid, type DayStatus } from '@/lib/history';
+import { levelOf, monthGrid } from '@/lib/history';
 import { dateKey } from '@/lib/progress';
 import { strings } from '@/lib/strings';
 
@@ -14,12 +14,13 @@ type Props = {
   month: Date;
   today: string;
   selected: string;
-  statusOf: (date: string) => DayStatus;
+  /** Porcentaje cumplido, o null si el día está sin registrar. */
+  percentOf: (date: string) => number | null;
   onSelect: (date: string) => void;
   onMonthChange: (delta: number) => void;
 };
 
-export function MonthCalendar({ month, today, selected, statusOf, onSelect, onMonthChange }: Props) {
+export function MonthCalendar({ month, today, selected, percentOf, onSelect, onMonthChange }: Props) {
   const theme = useTheme();
   const year = month.getFullYear();
   const index = month.getMonth();
@@ -48,15 +49,15 @@ export function MonthCalendar({ month, today, selected, statusOf, onSelect, onMo
           {week.map((day, column) => {
             if (day === null) return <View key={column} style={styles.cell} />;
             const date = dateKey(new Date(year, index, day));
-            const status = statusOf(date);
-            const color = status === 'empty' ? null : StatusColors[status];
+            const percent = percentOf(date);
+            const color = percent === null ? null : LevelColors[levelOf(percent)];
             const textColor = color?.text ?? (date > today ? theme.textSecondary : theme.text);
             return (
               <Pressable
                 key={column}
                 onPress={() => onSelect(date)}
                 accessibilityRole="button"
-                accessibilityLabel={`${day}: ${strings.calendar.status[status]}`}
+                accessibilityLabel={`${day}: ${percent === null ? strings.calendar.status.empty : `${percent} %`}`}
                 accessibilityState={{ selected: date === selected }}
                 style={[styles.cell, styles.ring, { borderColor: date === selected ? theme.text : 'transparent' }]}>
                 <View
@@ -66,7 +67,7 @@ export function MonthCalendar({ month, today, selected, statusOf, onSelect, onMo
                     !color && date === today && { backgroundColor: theme.accentSoft },
                   ]}>
                   <ThemedText type="smallBold" style={{ color: textColor, lineHeight: 18 }}>{day}</ThemedText>
-                  {color && <ThemedText style={{ color: textColor, fontSize: 11, lineHeight: 13 }}>{color.symbol}</ThemedText>}
+                  {percent !== null && <ThemedText style={{ color: textColor, fontSize: 10, lineHeight: 13 }}>{percent}%</ThemedText>}
                 </View>
               </Pressable>
             );

@@ -21,6 +21,20 @@ export function dayStatus(record: DayRecord | undefined, items: PlanItem[]): Day
   return completed === items.length ? 'full' : 'partial';
 }
 
+export type Level = 'zero' | 'low' | 'medium' | 'good' | 'high' | 'full';
+export const levels: Level[] = ['zero', 'low', 'medium', 'good', 'high', 'full'];
+
+/** Redondea hacia abajo, para que 100 % signifique todo hecho. */
+export const dayPercent = (record: DayRecord | undefined, items: PlanItem[]) =>
+  items.length ? Math.floor((countDone(record, items) * 100) / items.length) : 0;
+
+/** Tramo de color de un porcentaje: 0 · 1-24 · 25-49 · 50-74 · 75-99 · 100. */
+export function levelOf(percent: number): Level {
+  if (percent >= 100) return 'full';
+  if (percent <= 0) return 'zero';
+  return (['low', 'medium', 'good', 'high'] as const)[Math.floor(percent / 25)];
+}
+
 function withRecord(history: History, date: string, record: DayRecord | null): History {
   const next = { ...history };
   if (record) next[date] = record;

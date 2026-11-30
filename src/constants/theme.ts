@@ -39,11 +39,14 @@ export const KindColors = {
   bed: '#5D6699',
 } as const;
 
-/** Color de cada día en el calendario. Llevan además un símbolo, para no depender del color. */
-export const StatusColors = {
-  full: { background: '#35705A', text: '#FFFFFF', symbol: '✓' },
-  partial: { background: '#F2C14E', text: '#2B2000', symbol: '½' },
-  missed: { background: '#B4483C', text: '#FFFFFF', symbol: '✕' },
+/** Escala del calendario según el porcentaje cumplido. Cada día muestra también la cifra. */
+export const LevelColors = {
+  zero: { background: '#B4483C', text: '#FFFFFF' },
+  low: { background: '#E8784A', text: '#2B0F00' },
+  medium: { background: '#F2A63B', text: '#2B1800' },
+  good: { background: '#F4D35E', text: '#2B2300' },
+  high: { background: '#A8CF7A', text: '#14260A' },
+  full: { background: '#2F6B4F', text: '#FFFFFF' },
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;

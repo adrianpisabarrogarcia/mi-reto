@@ -86,8 +86,11 @@ export const strings = {
     previous: 'Mes anterior',
     next: 'Mes siguiente',
     status: { full: 'Todo', partial: 'Una parte', missed: 'No cumplido', empty: 'Sin registrar' },
-    summary: (full: number, partial: number, missed: number) =>
-      `Este mes: ${full} completos · ${partial} a medias · ${missed} no cumplidos`,
+    levels: { zero: '0 %', low: '1–24 %', medium: '25–49 %', good: '50–74 %', high: '75–99 %', full: '100 %' },
+    summary: (days: number, average: number, full: number) =>
+      days
+        ? `Este mes: media del ${average} % en ${days} días registrados · ${full} completos`
+        : 'Este mes todavía no hay días registrados.',
     all: 'He cumplido todo',
     missed: 'No he cumplido',
     clear: 'Borrar el registro del día',

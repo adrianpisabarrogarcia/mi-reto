@@ -6,9 +6,9 @@ import { MonthCalendar } from '@/components/month-calendar';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { TimelineRow } from '@/components/timeline-row';
-import { Spacing, StatusColors } from '@/constants/theme';
+import { LevelColors, Spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/use-now';
-import { countDone, dayItems, dayStatus } from '@/lib/history';
+import { countDone, dayItems, dayPercent, dayStatus, levels } from '@/lib/history';
 import { buildWeek } from '@/lib/plan';
 import { useProfile } from '@/lib/profile-store';
 import { dateKey, weekday } from '@/lib/progress';
@@ -32,11 +32,17 @@ export default function Calendar() {
     dayItems(history[date], date, today, week[weekday(parseDate(date))].items);
   const statusOf = (date: string) => dayStatus(history[date], itemsOf(date));
 
+  const percentOf = (date: string) =>
+    statusOf(date) === 'empty' ? null : dayPercent(history[date], itemsOf(date));
+
   const monthPrefix = dateKey(month).slice(0, 8);
-  const monthStatuses = Object.keys(history)
-    .filter((date) => date.startsWith(monthPrefix))
-    .map(statusOf);
-  const count = (status: string) => monthStatuses.filter((s) => s === status).length;
+  const percents = Object.keys(history)
+    .filter((date) => date.startsWith(monthPrefix) && date <= today)
+    .map(percentOf)
+    .filter((percent) => percent !== null);
+  const average = percents.length
+    ? Math.round(percents.reduce((sum, percent) => sum + percent, 0) / percents.length)
+    : 0;
 
   const changeMonth = (delta: number) => {
     const next = new Date(month.getFullYear(), month.getMonth() + delta, 1);
@@ -55,22 +61,22 @@ export default function Calendar() {
         month={month}
         today={today}
         selected={selected}
-        statusOf={statusOf}
+        percentOf={percentOf}
         onSelect={setSelected}
         onMonthChange={changeMonth}
       />
 
       <View style={{ gap: Spacing.two }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three }}>
-          {(['full', 'partial', 'missed'] as const).map((status) => (
-            <View key={status} style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.one }}>
-              <View style={{ width: 14, height: 14, borderRadius: 5, backgroundColor: StatusColors[status].background }} />
-              <ThemedText type="small">{StatusColors[status].symbol} {calendar.status[status]}</ThemedText>
+          {levels.map((level) => (
+            <View key={level} style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.one }}>
+              <View style={{ width: 14, height: 14, borderRadius: 5, backgroundColor: LevelColors[level].background }} />
+              <ThemedText type="small">{calendar.levels[level]}</ThemedText>
             </View>
           ))}
         </View>
         <ThemedText type="small" themeColor="textSecondary">
-          {calendar.summary(count('full'), count('partial'), count('missed'))}
+          {calendar.summary(percents.length, average, percents.filter((p) => p === 100).length)}
         </ThemedText>
       </View>
 
