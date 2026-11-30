@@ -86,6 +86,12 @@ export function storeGoal(value: WeightGoal | null) {
   else Storage.removeItemSync(GOAL_KEY);
 }
 
+const CRITERIA_KEY = 'menuCriteria.v1';
+
+export const loadCriteria = () => read<string>(CRITERIA_KEY) ?? '';
+export const storeCriteria = (value: string) =>
+  Storage.setItemSync(CRITERIA_KEY, JSON.stringify(value));
+
 export function clearDraft() {
   Storage.removeItemSync(DRAFT_KEY);
   Storage.setItemSync(SNACKS_KEY, 'true');

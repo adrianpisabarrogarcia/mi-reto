@@ -1,0 +1,9 @@
+expo.modules.gemininano.gemini-nano-pngs-0 /Users/apisabarro/dev/mi-reto/modules/gemini-nano/android/build/generated/res/pngs/debug
+expo.modules.gemininano.gemini-nano-updated_navigation_xml-1 /Users/apisabarro/dev/mi-reto/modules/gemini-nano/android/build/generated/updated_navigation_xml/debug
+expo.modules.gemininano.gemini-nano-mergeDebugResources-2 /Users/apisabarro/dev/mi-reto/modules/gemini-nano/android/build/intermediates/incremental/debug/mergeDebugResources/merged.dir
+expo.modules.gemininano.gemini-nano-mergeDebugResources-3 /Users/apisabarro/dev/mi-reto/modules/gemini-nano/android/build/intermediates/incremental/debug/mergeDebugResources/stripped.dir
+expo.modules.gemininano.gemini-nano-debug-4 /Users/apisabarro/dev/mi-reto/modules/gemini-nano/android/build/intermediates/merged_res/debug/mergeDebugResources
+expo.modules.gemininano.gemini-nano-debug-5 /Users/apisabarro/dev/mi-reto/modules/gemini-nano/android/build/intermediates/packaged_res/debug/packageDebugResources
+expo.modules.gemininano.gemini-nano-debug-6 /Users/apisabarro/dev/mi-reto/modules/gemini-nano/android/src/debug/res
+expo.modules.gemininano.gemini-nano-main-7 /Users/apisabarro/dev/mi-reto/modules/gemini-nano/android/src/main/res
+gradleHome-0 /Users/apisabarro/.gradle

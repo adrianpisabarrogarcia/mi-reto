@@ -1,0 +1,170 @@
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+
+import GeminiNano, { type NanoStatus } from '../../modules/gemini-nano';
+
+import { Button } from '@/components/button';
+import { Card } from '@/components/card';
+import { Input } from '@/components/form/controls';
+import { ThemedText } from '@/components/themed-text';
+import { useTheme } from '@/hooks/use-theme';
+import { buildPrompt, mentionedAvoided, parseResponse, type DayRequest } from '@/lib/ai-menu';
+import { setDish, type Menu } from '@/lib/menu';
+import { loadCriteria, storeCriteria } from '@/lib/storage';
+import { strings } from '@/lib/strings';
+
+type Proposal = { date: string; dayName: string; mealId: string; mealName: string; dish: string };
+
+type Props = {
+  /** Días con huecos que se quieren rellenar. */
+  requests: DayRequest[];
+  menu: Menu;
+  avoid: string;
+  onAccept: (menu: Menu) => void;
+};
+
+export function AiMenu({ requests, menu, avoid, onAccept }: Props) {
+  const theme = useTheme();
+  const texts = strings.ai;
+  const [status, setStatus] = useState<NanoStatus | 'checking' | 'unsupported'>(
+    GeminiNano ? 'checking' : 'unsupported',
+  );
+  const [criteria, setCriteria] = useState(loadCriteria);
+  const [proposals, setProposals] = useState<Proposal[]>([]);
+  const [working, setWorking] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const cancelled = useRef(false);
+
+  useEffect(() => {
+    cancelled.current = false;
+    GeminiNano?.getStatus().then(setStatus, (error) => {
+      setStatus('unavailable');
+      setMessage(String(error));
+    });
+    return () => {
+      cancelled.current = true;
+    };
+  }, []);
+
+  const download = async () => {
+    setMessage(null);
+    setWorking(texts.downloading);
+    try {
+      await GeminiNano!.download();
+      setStatus(await GeminiNano!.getStatus());
+    } catch (error) {
+      setMessage(texts.failed(String(error)));
+    }
+    setWorking(null);
+  };
+
+  const propose = async () => {
+    cancelled.current = false;
+    setMessage(null);
+    setProposals([]);
+    const found: Proposal[] = [];
+    // Platos ya escritos y propuestos, para pedir que no se repitan.
+    const used = requests.flatMap((r) => Object.values(menu[r.date] ?? {}));
+    let skipped = 0;
+    try {
+      for (const request of requests) {
+        if (cancelled.current) break;
+        setWorking(texts.thinking(request.dayName));
+        const answer = await GeminiNano!.generate(buildPrompt(request, criteria, avoid, used));
+        const dishes = parseResponse(answer, request.meals);
+        for (const meal of request.meals) {
+          const dish = dishes[meal.id];
+          if (!dish || mentionedAvoided(dish, avoid).length) {
+            skipped++;
+            continue;
+          }
+          used.push(dish);
+          found.push({ date: request.date, dayName: request.dayName, mealId: meal.id, mealName: meal.name, dish });
+        }
+        setProposals([...found]);
+      }
+      if (skipped) setMessage(texts.skipped(skipped));
+    } catch (error) {
+      setMessage(texts.failed(String(error)));
+    }
+    setWorking(null);
+  };
+
+  const accept = () => {
+    // Solo se rellenan huecos: lo escrito mientras tanto no se pisa.
+    onAccept(
+      proposals.reduce(
+        (next, p) => (next[p.date]?.[p.mealId] ? next : setDish(next, p.date, p.mealId, p.dish)),
+        menu,
+      ),
+    );
+    setProposals([]);
+    setMessage(null);
+  };
+
+  return (
+    <Card>
+      <ThemedText type="smallBold">{texts.title}</ThemedText>
+      {status !== 'available' && (
+        <ThemedText type="small" themeColor="textSecondary">{texts.status[status]}</ThemedText>
+      )}
+      {status === 'downloadable' && !working && (
+        <View style={{ flexDirection: 'row' }}>
+          <Button label={texts.download} onPress={download} />
+        </View>
+      )}
+      {status === 'available' && (
+        <>
+          <Input
+            placeholder={texts.placeholder}
+            value={criteria}
+            multiline
+            maxLength={500}
+            onChangeText={(text) => {
+              setCriteria(text);
+              storeCriteria(text);
+            }}
+          />
+          <ThemedText type="small" themeColor="textSecondary">{texts.warning}</ThemedText>
+          {requests.length === 0 && <ThemedText type="small">{texts.nothing}</ThemedText>}
+          {!working && (
+            <View style={{ flexDirection: 'row' }}>
+              <Button
+                label={proposals.length ? texts.again : texts.propose}
+                disabled={requests.length === 0}
+                onPress={propose}
+              />
+            </View>
+          )}
+        </>
+      )}
+      {working && (
+        <>
+          <ActivityIndicator color={theme.accent} />
+          <ThemedText type="small" accessibilityLiveRegion="polite">{working}</ThemedText>
+          {status === 'available' && (
+            <View style={{ flexDirection: 'row' }}>
+              <Button secondary label={texts.stop} onPress={() => (cancelled.current = true)} />
+            </View>
+          )}
+        </>
+      )}
+      {message && <ThemedText type="small">{message}</ThemedText>}
+      {proposals.map((p) => (
+        <ThemedText key={`${p.date}:${p.mealId}`} type="small">
+          {p.dayName} · {p.mealName}: {p.dish}
+        </ThemedText>
+      ))}
+      {!working && proposals.length > 0 && (
+        <>
+          <View style={{ flexDirection: 'row' }}>
+            <Button label={texts.accept} onPress={accept} />
+          </View>
+          <View style={{ flexDirection: 'row' }}>
+            <Button secondary label={texts.discard} onPress={() => setProposals([])} />
+          </View>
+        </>
+      )}
+    </Card>
+  );
+}

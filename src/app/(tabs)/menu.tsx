@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { AiMenu } from '@/components/ai-menu';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Chip, Input } from '@/components/form/controls';
@@ -89,6 +90,20 @@ export default function WeeklyMenu() {
       {profile.meals.avoid.trim() !== '' && (
         <ThemedText type="small">{texts.avoid(profile.meals.avoid.trim())}</ThemedText>
       )}
+
+      <AiMenu
+        key={dates[0]}
+        requests={dates
+          .map((date, index) => ({
+            date,
+            dayName: strings.dayNames[index],
+            meals: meals.filter((m) => !menu[date]?.[m.id]?.trim()),
+          }))
+          .filter((r) => r.date >= today && r.meals.length > 0)}
+        menu={menu}
+        avoid={profile.meals.avoid}
+        onAccept={saveMenu}
+      />
 
       {meals.map((meal) => {
         const dish = menu[selected]?.[meal.id] ?? '';
