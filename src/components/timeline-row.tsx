@@ -1,6 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 
+import { PressableScale } from '@/components/pressable-scale';
 import { itemIcon, itemTitle } from '@/components/kinds';
 import { ThemedText } from '@/components/themed-text';
 import { KindColors, Spacing } from '@/constants/theme';
@@ -20,11 +22,11 @@ export function TimelineRow({ item, done, onToggle }: Props) {
   const theme = useTheme();
   const color = KindColors[item.kind];
   return (
-    <Pressable
+    <PressableScale
       onPress={onToggle}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: done }}
-      style={({ pressed }) => [styles.row, { backgroundColor: theme.backgroundElement }, pressed && { opacity: 0.7 }]}>
+      style={[styles.row, { backgroundColor: theme.backgroundElement }]}>
       <View style={[styles.icon, { backgroundColor: `${color}26` }]}>
         <Ionicons name={itemIcon(item)} size={22} color={color} />
       </View>
@@ -36,8 +38,11 @@ export function TimelineRow({ item, done, onToggle }: Props) {
           {item.kind === 'sport' ? ` · ${strings.fields.minutes(item.end - item.start)}` : ''}
         </ThemedText>
       </View>
-      <Ionicons name={done ? 'checkmark-circle' : 'ellipse-outline'} size={30} color={done ? theme.accent : theme.textSecondary} />
-    </Pressable>
+      {/* La key hace que la marca aparezca con un rebote al cambiar. */}
+      <Animated.View key={String(done)} entering={ZoomIn.springify().damping(11)}>
+        <Ionicons name={done ? 'checkmark-circle' : 'ellipse-outline'} size={30} color={done ? theme.accent : theme.textSecondary} />
+      </Animated.View>
+    </PressableScale>
   );
 }
 

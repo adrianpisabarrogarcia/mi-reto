@@ -216,6 +216,21 @@ export const strings = {
     profile: 'GitHub del creador',
     source: 'Código de la app',
   },
+  welcome: {
+    title: 'Tu reto empieza hoy',
+    help: 'Pequeños pasos, cada día. Cuéntame cómo es tu semana y preparo tu plan.',
+    start: 'Vamos allá',
+    features: [
+      { title: 'Una rutina a tu medida', text: 'Encaja tu trabajo, tu casa y tu gente.' },
+      { title: 'Deporte sin agobios', text: 'Empiezas suave y avanzas a tu ritmo.' },
+      { title: 'Comer con orden', text: 'Planea tu menú y cúmplelo.' },
+    ],
+  },
+  theme: {
+    title: 'Apariencia',
+    modes: { auto: 'Automático', light: 'Claro', dark: 'Oscuro' },
+    help: 'Automático sigue el tema de tu móvil.',
+  },
   plan: {
     summaryTitle: 'Tu semana',
     summaryHelp: 'Así queda el deporte. Si algo no te encaja, vuelve atrás y cámbialo.',

@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
 
 import { AiMenu } from '@/components/ai-menu';
 import { Button } from '@/components/button';
@@ -26,7 +27,10 @@ export default function WeeklyMenu() {
   const { profile, menu, saveMenu } = useProfile();
   const theme = useTheme();
   const today = dateKey(useNow());
-  const [selected, setSelected] = useState(today);
+  // `direction` indica desde qué lado entran las comidas: 1 hacia delante, -1 hacia atrás.
+  const [{ selected, direction }, setSelection] = useState({ selected: today, direction: 1 });
+  const setSelected = (date: string) =>
+    setSelection({ selected: date, direction: date < selected ? -1 : 1 });
   if (!profile) return null;
 
   const texts = strings.menu;
@@ -105,11 +109,16 @@ export default function WeeklyMenu() {
         onAccept={saveMenu}
       />
 
-      {meals.map((meal) => {
+      <View>
+        <Animated.View
+          key={selected}
+          entering={(direction > 0 ? FadeInRight : FadeInLeft).duration(320)}
+          style={styles.meals}>
+          {meals.map((meal) => {
         const dish = menu[selected]?.[meal.id] ?? '';
         const options = suggestions(menu, meal.id, dish);
         return (
-          <Card key={`${selected}:${meal.id}`}>
+          <Card key={meal.id}>
             <View style={styles.mealHeader}>
               <Ionicons name="restaurant" size={20} color={KindColors.meal} />
               <ThemedText type="smallBold" style={{ flex: 1 }}>{meal.name}</ThemedText>
@@ -129,7 +138,9 @@ export default function WeeklyMenu() {
             )}
           </Card>
         );
-      })}
+          })}
+        </Animated.View>
+      </View>
 
       {canCopyPreviousWeek(menu, dates) && (
         <View style={{ gap: Spacing.two }}>
@@ -144,6 +155,7 @@ export default function WeeklyMenu() {
 }
 
 const styles = StyleSheet.create({
+  meals: { gap: Spacing.four },
   header: { flexDirection: 'row', alignItems: 'center' },
   arrow: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   days: { flexDirection: 'row', gap: 2 },

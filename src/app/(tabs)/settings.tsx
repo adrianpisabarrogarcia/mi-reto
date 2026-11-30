@@ -7,6 +7,7 @@ import { Card } from '@/components/card';
 import { DriveCard } from '@/components/drive-card';
 import { sectionIcons } from '@/components/kinds';
 import { Screen } from '@/components/screen';
+import { ThemeCard } from '@/components/theme-card';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -31,6 +32,7 @@ export default function Settings() {
           </Pressable>
         ))}
       </View>
+      <ThemeCard />
       <DriveCard />
       <AboutCard />
     </Screen>

@@ -1,5 +1,7 @@
-import { Pressable, StyleSheet, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { StyleSheet, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
 
+import { PressableScale } from '@/components/pressable-scale';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -26,8 +28,11 @@ type ChipProps = {
 export function Chip({ label, selected, onPress, accessibilityLabel, style }: ChipProps) {
   const theme = useTheme();
   return (
-    <Pressable
-      onPress={onPress}
+    <PressableScale
+      onPress={() => {
+        void Haptics.selectionAsync();
+        onPress();
+      }}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected }}
@@ -42,7 +47,7 @@ export function Chip({ label, selected, onPress, accessibilityLabel, style }: Ch
       <ThemedText type="smallBold" style={selected && { color: theme.onAccent }}>
         {label}
       </ThemedText>
-    </Pressable>
+    </PressableScale>
   );
 }
 

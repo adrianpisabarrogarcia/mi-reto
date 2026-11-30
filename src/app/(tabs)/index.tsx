@@ -1,11 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { Confetti } from '@/components/confetti';
 import { itemIcon, itemTitle } from '@/components/kinds';
 import { ProgressRing } from '@/components/progress-ring';
 import { Screen } from '@/components/screen';
@@ -25,6 +27,8 @@ export default function Today() {
   const { profile, progress, stage, answerReview, history, toggleDone, menu, weights } = useProfile();
   const now = useNow();
   const drive = useDriveSync();
+  // Cambia cada vez que se completa el día, para lanzar el confeti.
+  const [celebration, setCelebration] = useState(0);
   if (!profile) return null;
 
   const { today } = strings;
@@ -44,12 +48,15 @@ export default function Today() {
   const toggle = (itemId: string) => {
     if (!done.includes(itemId)) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     toggleDone(date, plan.items, itemId);
+    const completes = !done.includes(itemId) && completed + 1 === total;
+    setCelebration((n) => (completes ? n + 1 : 0));
   };
 
   const hasHealthNotes = profile.sport.healthNotes.trim() !== '';
 
   return (
     <Screen
+      overlay={celebration > 0 && <Confetti key={celebration} />}
       edges={['top']}
       eyebrow={now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
       title={today.greeting(now.getHours())}>
@@ -86,7 +93,9 @@ export default function Today() {
 
       {featured && (
         <Animated.View key={featured.id} entering={FadeInDown}>
-          <Card style={{ backgroundColor: FeaturedColors[featured.kind], padding: Spacing.four }}>
+          <Card style={{ backgroundColor: FeaturedColors[featured.kind], padding: Spacing.four, overflow: 'hidden' }}>
+            <View style={{ position: 'absolute', right: -30, top: -40, width: 150, height: 150, borderRadius: 75, backgroundColor: '#FFFFFF1F' }} />
+            <View style={{ position: 'absolute', right: 40, bottom: -50, width: 100, height: 100, borderRadius: 50, backgroundColor: '#FFFFFF14' }} />
             <ThemedText type="smallBold" style={{ color: '#FFFFFF' }}>
               {current ? today.now : today.next}
             </ThemedText>

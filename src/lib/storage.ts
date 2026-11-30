@@ -5,6 +5,7 @@ import type { Menu } from './menu';
 import type { WeightGoal, Weights } from './weight';
 import { addSnacks, defaultProfile, toWeekSchedule, type Profile } from './profile';
 import type { SportProgress } from './progress';
+import type { ThemeMode } from './theme-mode';
 import { SYNC_KEYS, type Snapshot } from './sync';
 
 const PROFILE_KEY = 'profile.v1';
@@ -114,6 +115,12 @@ const CRITERIA_KEY = 'menuCriteria.v1';
 export const loadCriteria = () => read<string>(CRITERIA_KEY) ?? '';
 export const storeCriteria = (value: string) =>
   write(CRITERIA_KEY, JSON.stringify(value));
+
+// Es una preferencia de cada móvil: no va en la copia de Drive.
+const THEME_KEY = 'themeMode';
+
+export const loadThemeMode = () => read<ThemeMode>(THEME_KEY) ?? 'auto';
+export const storeThemeMode = (value: ThemeMode) => write(THEME_KEY, JSON.stringify(value));
 
 export function clearDraft() {
   remove(DRAFT_KEY);

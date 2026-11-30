@@ -5,8 +5,8 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Input } from '@/components/form/controls';
 import { DateField, longDate } from '@/components/form/date-field';
+import { ProgressBar } from '@/components/progress-bar';
 import { ThemedText } from '@/components/themed-text';
-import { useTheme } from '@/hooks/use-theme';
 import { addDays } from '@/lib/menu';
 import { useProfile } from '@/lib/profile-store';
 import { strings } from '@/lib/strings';
@@ -15,7 +15,6 @@ import { formatKg, goalProgress, isTooFast, parseWeight, suggestedDate, weeklyPa
 /** Pregunta qué peso se quiere alcanzar y cuándo, y muestra cuánto falta. */
 export function WeightGoalCard({ current, today }: { current: number; today: string }) {
   const { goal, saveGoal } = useProfile();
-  const theme = useTheme();
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState('');
   const [date, setDate] = useState(() => addDays(today, 90));
@@ -27,9 +26,7 @@ export function WeightGoalCard({ current, today }: { current: number; today: str
     return (
       <Card>
         <ThemedText type="smallBold">{texts.summary(formatKg(goal.target), longDate(goal.date))}</ThemedText>
-        <View style={{ height: 10, borderRadius: 5, overflow: 'hidden', backgroundColor: theme.backgroundSelected }}>
-          <View style={{ height: 10, width: `${percent}%`, backgroundColor: theme.accent }} />
-        </View>
+        <ProgressBar ratio={progress.ratio} />
         <ThemedText type="small">{texts.progress(percent, formatKg(goal.startKg))}</ThemedText>
         {progress.status === 'onTheWay' && (
           <ThemedText type="small">

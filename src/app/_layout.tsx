@@ -1,9 +1,13 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'react-native';
 
 import { useTheme } from '@/hooks/use-theme';
 import { DriveSyncProvider } from '@/lib/drive-sync';
+import { applyThemeMode, loadThemeMode } from '@/lib/theme-mode';
 import { ProfileProvider, useProfile } from '@/lib/profile-store';
+
+applyThemeMode(loadThemeMode());
 
 function Navigator() {
   const onboarded = useProfile().profile !== null;
@@ -31,6 +35,7 @@ export default function RootLayout() {
   };
   return (
     <ThemeProvider value={theme}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <DriveSyncProvider>
         {(revision) => (
           <ProfileProvider key={revision}>
