@@ -3,25 +3,47 @@
  * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
  */
 
-import '@/global.css';
-
 import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: '#1E2A24',
+    background: '#F7F4EE',
+    backgroundElement: '#FFFFFF',
+    backgroundSelected: '#E6E1D6',
+    textSecondary: '#5F6B64',
+    accent: '#35705A',
+    onAccent: '#FFFFFF',
+    accentSoft: '#E1EEE6',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: '#EEF2EF',
+    background: '#111513',
+    backgroundElement: '#1B211E',
+    backgroundSelected: '#303934',
+    textSecondary: '#A8B4AD',
+    accent: '#8CCBAE',
+    onAccent: '#0F231A',
+    accentSoft: '#22352C',
   },
+} as const;
+
+/** Color de cada tipo de actividad. */
+export const KindColors = {
+  wake: '#C98A2E',
+  work: '#5B7DB1',
+  partner: '#C26A7C',
+  meal: '#C8743F',
+  sport: '#3F8F6B',
+  chore: '#8A72B5',
+  bed: '#5D6699',
+} as const;
+
+/** Color de cada día en el calendario. Llevan además un símbolo, para no depender del color. */
+export const StatusColors = {
+  full: { background: '#35705A', text: '#FFFFFF', symbol: '✓' },
+  partial: { background: '#F2C14E', text: '#2B2000', symbol: '½' },
+  missed: { background: '#B4483C', text: '#FFFFFF', symbol: '✕' },
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;

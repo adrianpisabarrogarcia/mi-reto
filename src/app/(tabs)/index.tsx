@@ -1,0 +1,111 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import * as Haptics from 'expo-haptics';
+import { View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+
+import { Button } from '@/components/button';
+import { Card } from '@/components/card';
+import { itemIcon, itemTitle } from '@/components/kinds';
+import { ProgressRing } from '@/components/progress-ring';
+import { Screen } from '@/components/screen';
+import { ThemedText } from '@/components/themed-text';
+import { itemTime, TimelineRow } from '@/components/timeline-row';
+import { Spacing } from '@/constants/theme';
+import { useNow } from '@/hooks/use-now';
+import { useTheme } from '@/hooks/use-theme';
+import { buildWeek, MAX_STAGE } from '@/lib/plan';
+import { useProfile } from '@/lib/profile-store';
+import { dateKey, needsReview, weekday } from '@/lib/progress';
+import { strings } from '@/lib/strings';
+
+export default function Today() {
+  const { profile, progress, stage, answerReview, history, toggleDone } = useProfile();
+  const theme = useTheme();
+  const now = useNow();
+  if (!profile) return null;
+
+  const { today } = strings;
+  const date = dateKey(now);
+  const plan = buildWeek(profile, stage)[weekday(now)];
+  const done = history[date]?.done ?? [];
+  const total = plan.items.length;
+  const completed = plan.items.filter((item) => done.includes(item.id)).length;
+
+  const minute = now.getHours() * 60 + now.getMinutes();
+  const pending = plan.items.filter((i) => !done.includes(i.id));
+  // Si hay solapes (comer en el trabajo), manda lo que empezó más tarde.
+  const current = pending.findLast((i) => i.start <= minute && minute < i.end);
+  const featured = current ?? pending.find((i) => i.start > minute);
+
+  const toggle = (itemId: string) => {
+    if (!done.includes(itemId)) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    toggleDone(date, plan.items, itemId);
+  };
+
+  const hasHealthNotes = profile.sport.healthNotes.trim() !== '';
+
+  return (
+    <Screen
+      edges={['top']}
+      eyebrow={now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
+      title={today.greeting(now.getHours())}>
+      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
+        <ProgressRing done={completed} total={total} label={today.progress(completed, total)} />
+        <View style={{ flex: 1 }}>
+          <ThemedText type="smallBold">{today.progress(completed, total)}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {total > 0 && completed === total ? today.allDone : today.keepGoing}
+          </ThemedText>
+        </View>
+      </Card>
+
+      {featured && (
+        <Animated.View key={featured.id} entering={FadeInDown}>
+          <Card style={{ backgroundColor: theme.accent, padding: Spacing.four }}>
+            <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
+              {current ? today.now : today.next}
+            </ThemedText>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
+              <Ionicons name={itemIcon(featured)} size={36} color={theme.onAccent} />
+              <View style={{ flex: 1 }}>
+                <ThemedText style={{ color: theme.onAccent, fontSize: 24, lineHeight: 30, fontWeight: 700 }}>
+                  {itemTitle(featured)}
+                </ThemedText>
+                <ThemedText style={{ color: theme.onAccent }}>{itemTime(featured)}</ThemedText>
+              </View>
+            </View>
+          </Card>
+        </Animated.View>
+      )}
+
+      {!hasHealthNotes && needsReview(progress, date) && (
+        <Card>
+          <ThemedText type="smallBold">{strings.review.title}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">{strings.review.help}</ThemedText>
+          {(['advance', 'repeat', 'easier'] as const)
+            .filter((a) => (a !== 'advance' || stage < MAX_STAGE) && (a !== 'easier' || stage > 0))
+            .map((answer) => (
+              <View key={answer} style={{ flexDirection: 'row' }}>
+                <Button secondary label={strings.review[answer]} onPress={() => answerReview(answer)} />
+              </View>
+            ))}
+        </Card>
+      )}
+
+      {(hasHealthNotes || plan.items.some((i) => i.kind === 'sport')) && (
+        <ThemedText type="small" themeColor="textSecondary">{strings.fields.healthWarning}</ThemedText>
+      )}
+      {plan.outsidePeriod && <ThemedText type="small">{today.outsidePeriod}</ThemedText>}
+      {plan.unplaced.map((u, i) => (
+        <ThemedText key={i} type="small">⚠️ {strings.plan.noRoom(u.name ?? strings.kinds[u.kind])}</ThemedText>
+      ))}
+
+      <ThemedText style={{ fontSize: 20, fontWeight: 700 }}>{today.plan}</ThemedText>
+      <View style={{ gap: Spacing.two }}>
+        {plan.items.map((item) => (
+          <TimelineRow key={item.id} item={item} done={done.includes(item.id)} onToggle={() => toggle(item.id)} />
+        ))}
+      </View>
+    </Screen>
+  );
+}
