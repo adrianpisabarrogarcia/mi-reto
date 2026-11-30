@@ -3,11 +3,12 @@ import { View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
-import { time, type Activity, type Chore, type DayPeriod, type Meal, type Profile, type SportLevel } from '@/lib/profile';
+import { time, type Activity, type Chore, type DayPeriod, type Meal, type Profile, type SportLevel, type SportMode } from '@/lib/profile';
 import type { SectionId } from '@/lib/sections';
 import { strings } from '@/lib/strings';
 
 import { Chip, Chips, DayPicker, Field, Input, TimeField, toggle } from './controls';
+import { SportScheduleField } from './sport-schedule-field';
 import { WeekScheduleField } from './week-schedule-field';
 
 type Props = { id: SectionId; profile: Profile; onChange: (profile: Profile) => void };
@@ -86,12 +87,24 @@ export function SectionForm({ id, profile, onChange }: Props) {
           <Field label={fields.level}>
             <Chips<SportLevel> options={optionsFrom(strings.levels)} isSelected={(v) => sport.level === v} onPress={(level) => patch('sport', { level })} />
           </Field>
+          <Field label={fields.sportMode}>
+            <Chips<SportMode> options={optionsFrom(strings.sportModes)} isSelected={(v) => sport.mode === v} onPress={(mode) => patch('sport', { mode })} />
+          </Field>
+          {sport.mode === 'manual' ? (
+            <>
+              <SportScheduleField value={sport.schedule} onChange={(schedule) => patch('sport', { schedule })} />
+              <ThemedText type="small" themeColor="textSecondary">{fields.manualHelp}</ThemedText>
+            </>
+          ) : (
+            <>
           <Field label={fields.activities}>
             <Chips<Activity> options={optionsFrom(strings.activities)} isSelected={(v) => sport.activities.includes(v)} onPress={(v) => patch('sport', { activities: toggle(sport.activities, v) })} />
           </Field>
           <Field label={fields.daysPerWeek}>
             <Chips options={[1, 2, 3, 4, 5].map((value) => ({ value, label: String(value) }))} isSelected={(v) => sport.daysPerWeek === v} onPress={(daysPerWeek) => patch('sport', { daysPerWeek })} />
           </Field>
+            </>
+          )}
           <Field label={fields.period}>
             <Chips<DayPeriod> options={optionsFrom(strings.periods)} isSelected={(v) => sport.period === v} onPress={(period) => patch('sport', { period })} />
           </Field>

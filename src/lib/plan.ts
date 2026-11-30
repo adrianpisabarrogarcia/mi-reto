@@ -1,4 +1,4 @@
-import type { Activity, Day, DayPeriod, Profile, Time } from './profile';
+import type { Activity, Day, DayPeriod, Profile, Session, Time } from './profile';
 
 export type Kind = 'wake' | 'weight' | 'work' | 'partner' | 'meal' | 'sport' | 'chore' | 'bed';
 
@@ -23,8 +23,6 @@ export const MAX_STAGE = 3;
 
 export const startingStage = (profile: Profile) =>
   profile.sport.healthNotes.trim() ? 0 : { none: 0, occasional: 1, regular: 2 }[profile.sport.level];
-
-export type Session = { activity: Activity; minutes: number };
 
 /** Sesiones de una semana, en el orden en que se harán. */
 export function weekSessions(profile: Profile, stage: number): Session[] {
@@ -156,19 +154,23 @@ function chooseSportDays(profile: Profile, count: number, minutes: number): Day[
 export function buildWeek(profile: Profile, stage: number): DayPlan[] {
   const sessions = weekSessions(profile, stage);
   const longest = Math.max(0, ...sessions.map((s) => s.minutes));
-  const sportDays = chooseSportDays(profile, sessions.length, longest);
+  const manual = profile.sport.mode === 'manual';
+  const sportDays = manual ? [] : chooseSportDays(profile, sessions.length, longest);
 
   return allDays.map((day) => {
     const items = fixedItems(profile, day);
     const unplaced: Unplaced[] = [];
     let outsidePeriod = false;
 
-    const index = sportDays.indexOf(day);
-    if (index >= 0) {
-      const session = sessions[index];
-      const slot = sportSlot(profile, day, session.minutes)!;
-      outsidePeriod = !slot.preferred;
-      items.push({ id: 'sport', kind: 'sport', activity: session.activity, start: slot.start, end: slot.start + session.minutes });
+    const session: Session | undefined = manual
+      ? profile.sport.schedule[day]
+      : sessions[sportDays.indexOf(day)];
+    if (session) {
+      const slot = sportSlot(profile, day, session.minutes);
+      if (slot) {
+        outsidePeriod = !slot.preferred;
+        items.push({ id: 'sport', kind: 'sport', activity: session.activity, start: slot.start, end: slot.start + session.minutes });
+      } else unplaced.push({ kind: 'sport' });
     }
 
     const chores = profile.chores
@@ -192,5 +194,7 @@ export function buildWeek(profile: Profile, stage: number): DayPlan[] {
 
 /** Cuántas sesiones de la semana no han encontrado hueco. */
 export const missingSessions = (profile: Profile, stage: number, week: DayPlan[]) =>
-  weekSessions(profile, stage).length -
+  (profile.sport.mode === 'manual'
+    ? Object.keys(profile.sport.schedule).length
+    : weekSessions(profile, stage).length) -
   week.filter((d) => d.items.some((i) => i.kind === 'sport')).length;

@@ -5,7 +5,12 @@ export type Time = number;
 
 export type DayPeriod = 'morning' | 'afternoon' | 'evening';
 export type SportLevel = 'none' | 'occasional' | 'regular';
-export type Activity = 'walk' | 'strength' | 'bike' | 'swim' | 'dance' | 'run';
+export type Activity =
+  | 'walk' | 'strength' | 'bike' | 'swim' | 'dance' | 'run'
+  | 'gym' | 'padel' | 'football' | 'yoga';
+export type Session = { activity: Activity; minutes: number };
+/** La app propone el plan, o la persona elige días y deportes. */
+export type SportMode = 'auto' | 'manual';
 
 export type TimeRange = { start: Time; end: Time };
 /** Cada día activo tiene su propio horario. Un día sin entrada está libre. */
@@ -24,6 +29,9 @@ export type Profile = {
     daysPerWeek: number;
     period: DayPeriod;
     healthNotes: string;
+    mode: SportMode;
+    /** Solo en modo manual. */
+    schedule: Partial<Record<Day, Session>>;
   };
   meals: { items: Meal[]; avoid: string };
   weekend: { different: boolean; wake: Time; bed: Time };
@@ -38,7 +46,7 @@ export const defaultProfile: Profile = {
   ) as WeekSchedule,
   chores: [],
   partner: {},
-  sport: { level: 'none', activities: ['walk'], daysPerWeek: 3, period: 'evening', healthNotes: '' },
+  sport: { level: 'none', activities: ['walk'], daysPerWeek: 3, period: 'evening', healthNotes: '', mode: 'auto', schedule: {} },
   meals: {
     items: [
       { id: 'breakfast', name: 'Desayuno', time: time(7, 30), enabled: true },
@@ -86,3 +94,12 @@ export const addSnacks = (profile: Profile): Profile => ({
     }),
   },
 });
+
+/** Marca y desmarca días de deporte. Un día nuevo copia la sesión del último marcado. */
+export function setSportDays(
+  schedule: Partial<Record<Day, Session>>,
+  days: Day[],
+): Partial<Record<Day, Session>> {
+  const previous = Object.values(schedule).at(-1) ?? { activity: 'walk' as const, minutes: 30 };
+  return Object.fromEntries(days.map((day) => [day, schedule[day] ?? { ...previous }]));
+}

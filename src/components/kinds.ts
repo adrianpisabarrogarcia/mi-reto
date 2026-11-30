@@ -26,6 +26,10 @@ const activityIcons: Record<Activity, IconName> = {
   swim: 'water',
   dance: 'musical-notes',
   run: 'fitness',
+  gym: 'barbell',
+  padel: 'tennisball',
+  football: 'football',
+  yoga: 'body',
 };
 
 export const sectionIcons: Record<SectionId, IconName> = {

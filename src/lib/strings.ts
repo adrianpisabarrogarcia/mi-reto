@@ -36,6 +36,10 @@ export const strings = {
     level: 'Tu nivel actual',
     activities: '¿Qué te apetece hacer?',
     daysPerWeek: 'Días por semana',
+    sportMode: '¿Cómo quieres organizarlo?',
+    sportDays: '¿Qué días haces deporte?',
+    manualHelp:
+      'La app buscará un hueco para cada sesión, primero en tu mejor momento. Aquí no cambia la intensidad sola. Si estás empezando, ve poco a poco y deja días de descanso.',
     period: 'Mejor momento',
     healthNotes: 'Lesiones o problemas de salud (opcional)',
     healthWarning:
@@ -45,6 +49,7 @@ export const strings = {
     yes: 'Sí',
     no: 'No',
   },
+  sportModes: { auto: 'Que la app lo proponga', manual: 'Elijo yo' },
   levels: { none: 'No hago deporte', occasional: 'De vez en cuando', regular: 'Con regularidad' },
   activities: {
     walk: 'Caminar',
@@ -53,12 +58,17 @@ export const strings = {
     swim: 'Nadar',
     dance: 'Bailar',
     run: 'Correr',
+    gym: 'Gimnasio',
+    padel: 'Pádel',
+    football: 'Fútbol',
+    yoga: 'Yoga',
   },
   periods: { morning: 'Mañana', afternoon: 'Mediodía', evening: 'Tarde-noche' },
   errors: {
     sameTime: 'Las dos horas no pueden ser iguales.',
     chore: 'Cada tarea necesita un nombre y al menos un día.',
     noMeals: 'Activa al menos una comida.',
+    noSportDays: 'Marca al menos un día, o deja que la app lo proponga.',
     save: 'No se han podido guardar los datos. Inténtalo de nuevo.',
   },
   kinds: {

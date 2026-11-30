@@ -104,7 +104,7 @@ export default function Today() {
         </Animated.View>
       )}
 
-      {!hasHealthNotes && needsReview(progress, date) && (
+      {profile.sport.mode === 'auto' && !hasHealthNotes && needsReview(progress, date) && (
         <Card>
           <ThemedText type="smallBold">{strings.review.title}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">{strings.review.help}</ThemedText>

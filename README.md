@@ -7,6 +7,7 @@ Hecha con [Expo](https://expo.dev) (React Native) y TypeScript. Los datos se gua
 ## Qué hace
 
 - Onboarding editable desde Ajustes, con horarios distintos cada día.
+- Deporte propuesto por la app o con días y actividades elegidos a mano.
 - Plan semanal creado con reglas: coloca el deporte y las tareas de casa en los huecos libres.
 - Pantalla **Hoy** para marcar lo completado.
 - **Menú** semanal con platos reutilizables y copia de la semana anterior.

@@ -25,6 +25,8 @@ export function sectionError(id: SectionId, profile: Profile): string | null {
         ? errors.sameTime
         : null;
     case 'sport':
-      return null;
+      return profile.sport.mode === 'manual' && Object.keys(profile.sport.schedule).length === 0
+        ? errors.noSportDays
+        : null;
   }
 }

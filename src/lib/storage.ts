@@ -49,6 +49,8 @@ function read<T>(key: string): T | null {
 const upgrade = (saved: Profile): Profile => ({
   ...defaultProfile,
   ...saved,
+  // Los perfiles anteriores no tienen todos los campos de deporte.
+  sport: { ...defaultProfile.sport, ...saved.sport },
   work: toWeekSchedule(saved.work ?? defaultProfile.work),
   partner: toWeekSchedule(saved.partner ?? defaultProfile.partner),
 });
