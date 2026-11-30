@@ -39,6 +39,17 @@ export const KindColors = {
   bed: '#5D6699',
 } as const;
 
+/** Fondo de la tarjeta destacada: tonos oscuros para que el texto blanco se lea bien. */
+export const FeaturedColors = {
+  wake: '#8F5E14',
+  work: '#3F5F91',
+  partner: '#9C4458',
+  meal: '#96502A',
+  sport: '#2F6B4F',
+  chore: '#66508F',
+  bed: '#444C7D',
+} as const;
+
 /** Escala del calendario según el porcentaje cumplido. Cada día muestra también la cifra. */
 export const LevelColors = {
   zero: { background: '#B4483C', text: '#FFFFFF' },

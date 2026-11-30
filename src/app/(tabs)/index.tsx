@@ -10,9 +10,8 @@ import { ProgressRing } from '@/components/progress-ring';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { itemTime, TimelineRow } from '@/components/timeline-row';
-import { Spacing } from '@/constants/theme';
+import { FeaturedColors, Spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/use-now';
-import { useTheme } from '@/hooks/use-theme';
 import { buildWeek, MAX_STAGE } from '@/lib/plan';
 import { useProfile } from '@/lib/profile-store';
 import { dateKey, needsReview, weekday } from '@/lib/progress';
@@ -20,7 +19,6 @@ import { strings } from '@/lib/strings';
 
 export default function Today() {
   const { profile, progress, stage, answerReview, history, toggleDone } = useProfile();
-  const theme = useTheme();
   const now = useNow();
   if (!profile) return null;
 
@@ -61,17 +59,17 @@ export default function Today() {
 
       {featured && (
         <Animated.View key={featured.id} entering={FadeInDown}>
-          <Card style={{ backgroundColor: theme.accent, padding: Spacing.four }}>
-            <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
+          <Card style={{ backgroundColor: FeaturedColors[featured.kind], padding: Spacing.four }}>
+            <ThemedText type="smallBold" style={{ color: '#FFFFFF' }}>
               {current ? today.now : today.next}
             </ThemedText>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
-              <Ionicons name={itemIcon(featured)} size={36} color={theme.onAccent} />
+              <Ionicons name={itemIcon(featured)} size={36} color="#FFFFFF" />
               <View style={{ flex: 1 }}>
-                <ThemedText style={{ color: theme.onAccent, fontSize: 24, lineHeight: 30, fontWeight: 700 }}>
+                <ThemedText style={{ color: '#FFFFFF', fontSize: 24, lineHeight: 30, fontWeight: 700 }}>
                   {itemTitle(featured)}
                 </ThemedText>
-                <ThemedText style={{ color: theme.onAccent }}>{itemTime(featured)}</ThemedText>
+                <ThemedText style={{ color: '#FFFFFF' }}>{itemTime(featured)}</ThemedText>
               </View>
             </View>
           </Card>
