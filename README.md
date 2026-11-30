@@ -27,6 +27,8 @@ Solo funciona en la versión propia de Android. En un proyecto de Google Cloud h
 2. Configurar la pantalla de consentimiento con el permiso `.../auth/drive.appdata`.
 3. Crear un cliente OAuth de tipo Android con el paquete `com.mireto.app` y la huella SHA-1 de la clave con la que se firma la app.
 
+Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md).
+
 ## Cómo arrancarla
 
 ```bash
