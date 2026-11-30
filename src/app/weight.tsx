@@ -7,6 +7,7 @@ import { Card } from '@/components/card';
 import { Input } from '@/components/form/controls';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
+import { WeightGoalCard } from '@/components/weight-goal';
 import { WeightChart } from '@/components/weight-chart';
 import { Spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/use-now';
@@ -26,7 +27,7 @@ const readable = (date: string) => {
 };
 
 export default function WeightScreen() {
-  const { weights, saveWeight } = useProfile();
+  const { weights, saveWeight, goal } = useProfile();
   const theme = useTheme();
   const today = dateKey(useNow());
   const [date, setDate] = useState(today);
@@ -92,6 +93,8 @@ export default function WeightScreen() {
         )}
       </Card>
 
+      {latest && <WeightGoalCard current={latest.kg} today={today} />}
+
       {latest ? (
         <>
           <Card>
@@ -100,8 +103,8 @@ export default function WeightScreen() {
             {list.length > 1 && (
               <ThemedText type="small">{texts.change(formatChange(latest.kg - list[0].kg))}</ThemedText>
             )}
-            <WeightChart list={list.slice(-CHART_ENTRIES)} label={texts.latest(formatKg(latest.kg))} />
-            <ThemedText type="small" themeColor="textSecondary">{texts.chartHelp}</ThemedText>
+            <WeightChart target={goal?.target} list={list.slice(-CHART_ENTRIES)} label={texts.latest(formatKg(latest.kg))} />
+            <ThemedText type="small" themeColor="textSecondary">{texts.chartHelp}{goal ? ` ${strings.goal.chartHelp}` : ''}</ThemedText>
           </Card>
           <View style={{ gap: Spacing.two }}>
             {list.slice(-LIST_ENTRIES).reverse().map((entry) => (

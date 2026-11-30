@@ -2,7 +2,7 @@ import Storage from 'expo-sqlite/kv-store';
 
 import { fromDoneLog, type History } from './history';
 import type { Menu } from './menu';
-import type { Weights } from './weight';
+import type { WeightGoal, Weights } from './weight';
 import { addSnacks, defaultProfile, toWeekSchedule, type Profile } from './profile';
 import type { SportProgress } from './progress';
 
@@ -77,6 +77,14 @@ const WEIGHTS_KEY = 'weights.v1';
 export const loadWeights = () => read<Weights>(WEIGHTS_KEY) ?? {};
 export const storeWeights = (value: Weights) =>
   Storage.setItemSync(WEIGHTS_KEY, JSON.stringify(value));
+
+const GOAL_KEY = 'weightGoal.v1';
+
+export const loadGoal = () => read<WeightGoal>(GOAL_KEY);
+export function storeGoal(value: WeightGoal | null) {
+  if (value) Storage.setItemSync(GOAL_KEY, JSON.stringify(value));
+  else Storage.removeItemSync(GOAL_KEY);
+}
 
 export function clearDraft() {
   Storage.removeItemSync(DRAFT_KEY);

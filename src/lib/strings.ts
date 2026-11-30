@@ -126,7 +126,32 @@ export const strings = {
     average: (kg: string) => `Media de sus últimos 7 días: ${kg} kg`,
     change: (kg: string) => `Desde el primer registro: ${kg} kg`,
     chartHelp: 'Últimos 30 registros. El peso varía de un día a otro: fíjate más en la tendencia.',
-    empty: 'Todavía no has apuntado ningún peso.',
+    empty: 'Apunta tu peso para empezar el seguimiento y ponerte un objetivo.',
+  },
+  goal: {
+    question: '¿Qué peso quieres alcanzar?',
+    placeholder: 'Peso objetivo en kg',
+    when: '¿Para cuándo?',
+    date: 'Fecha',
+    same: 'El objetivo es igual a tu último peso.',
+    tooFast:
+      'Ese plazo exige un ritmo demasiado rápido. La app admite como máximo bajar 1 kg o subir 0,5 kg por semana. Elige una fecha más tardía.',
+    useDate: (date: string) => `Usar ${date}`,
+    advice:
+      'La app no sabe si ese peso es saludable para ti. Consulta tu objetivo con un médico o un dietista-nutricionista.',
+    save: 'Guardar objetivo',
+    cancel: 'Cancelar',
+    edit: 'Cambiar objetivo',
+    remove: 'Quitar objetivo',
+    summary: (kg: string, date: string) => `Objetivo: ${kg} kg para el ${date}`,
+    progress: (percent: number, start: string) => `${percent} % del camino · empezaste en ${start} kg`,
+    onTheWay: (kg: string, days: number, pace: string, losing: boolean) =>
+      `Faltan ${kg} kg y ${days} días. Supone ${losing ? 'bajar' : 'subir'} unos ${pace} kg por semana.`,
+    reached: '¡Has alcanzado tu objetivo!',
+    expired: (kg: string) => `La fecha ha llegado y faltan ${kg} kg. Puedes ponerte un nuevo plazo.`,
+    behind: (date: string) =>
+      `Llegar en esa fecha ya pediría ir demasiado rápido. No fuerces: cambia el plazo, por ejemplo al ${date}.`,
+    chartHelp: 'La línea discontinua es tu objetivo.',
   },
   plan: {
     summaryTitle: 'Tu semana',
