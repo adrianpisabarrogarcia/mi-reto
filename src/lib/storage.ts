@@ -2,11 +2,13 @@ import Storage from 'expo-sqlite/kv-store';
 
 import { fromDoneLog, type History } from './history';
 import type { Menu } from './menu';
-import { defaultProfile, toWeekSchedule, type Profile } from './profile';
+import type { Weights } from './weight';
+import { addSnacks, defaultProfile, toWeekSchedule, type Profile } from './profile';
 import type { SportProgress } from './progress';
 
 const PROFILE_KEY = 'profile.v1';
 const DRAFT_KEY = 'onboarding.draft.v1';
+const SNACKS_KEY = 'migration.snacks';
 
 export type OnboardingDraft = { profile: Profile; step: number };
 
@@ -29,7 +31,14 @@ const upgrade = (saved: Profile): Profile => ({
 
 export function loadProfile(): Profile | null {
   const saved = read<Profile>(PROFILE_KEY);
-  return saved && upgrade(saved);
+  if (!saved) return null;
+  const profile = upgrade(saved);
+  // Se aplica una sola vez: si después se desactivan en Ajustes, se respeta.
+  if (read<boolean>(SNACKS_KEY)) return profile;
+  const updated = addSnacks(profile);
+  storeProfile(updated);
+  Storage.setItemSync(SNACKS_KEY, 'true');
+  return updated;
 }
 
 export const storeProfile = (profile: Profile) =>
@@ -63,4 +72,13 @@ const MENU_KEY = 'menu.v1';
 export const loadMenu = () => read<Menu>(MENU_KEY) ?? {};
 export const storeMenu = (value: Menu) => Storage.setItemSync(MENU_KEY, JSON.stringify(value));
 
-export const clearDraft = () => Storage.removeItemSync(DRAFT_KEY);
+const WEIGHTS_KEY = 'weights.v1';
+
+export const loadWeights = () => read<Weights>(WEIGHTS_KEY) ?? {};
+export const storeWeights = (value: Weights) =>
+  Storage.setItemSync(WEIGHTS_KEY, JSON.stringify(value));
+
+export function clearDraft() {
+  Storage.removeItemSync(DRAFT_KEY);
+  Storage.setItemSync(SNACKS_KEY, 'true');
+}

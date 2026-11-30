@@ -10,6 +10,7 @@ Hecha con [Expo](https://expo.dev) (React Native) y TypeScript. Los datos se gua
 - Plan semanal creado con reglas: coloca el deporte y las tareas de casa en los huecos libres.
 - Pantalla **Hoy** para marcar lo completado.
 - **Menú** semanal con platos reutilizables y copia de la semana anterior.
+- Registro diario del peso con gráfico.
 - **Calendario** con el cumplimiento de cada día.
 
 ## Pendiente

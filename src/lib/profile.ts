@@ -42,9 +42,9 @@ export const defaultProfile: Profile = {
   meals: {
     items: [
       { id: 'breakfast', name: 'Desayuno', time: time(7, 30), enabled: true },
-      { id: 'midmorning', name: 'Media mañana', time: time(11), enabled: false },
+      { id: 'midmorning', name: 'Almuerzo', time: time(11), enabled: true },
       { id: 'lunch', name: 'Comida', time: time(14), enabled: true },
-      { id: 'snack', name: 'Merienda', time: time(17, 30), enabled: false },
+      { id: 'snack', name: 'Merienda', time: time(17, 30), enabled: true },
       { id: 'dinner', name: 'Cena', time: time(21), enabled: true },
     ],
     avoid: '',
@@ -74,3 +74,15 @@ export function toWeekSchedule(value: WeekSchedule | (TimeRange & { days: Day[] 
   const { days, start, end } = value;
   return Object.fromEntries(days.map((day) => [day, { start, end }]));
 }
+
+/** Activa almuerzo y merienda en perfiles guardados antes de que vinieran activados. */
+export const addSnacks = (profile: Profile): Profile => ({
+  ...profile,
+  meals: {
+    ...profile.meals,
+    items: profile.meals.items.map((meal) => {
+      if (meal.id === 'midmorning') return { ...meal, name: 'Almuerzo', enabled: true };
+      return meal.id === 'snack' ? { ...meal, enabled: true } : meal;
+    }),
+  },
+});

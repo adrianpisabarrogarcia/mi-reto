@@ -1,0 +1,26 @@
+import { useState } from 'react';
+import { View } from 'react-native';
+import Svg, { Circle, Polyline } from 'react-native-svg';
+
+import { useTheme } from '@/hooks/use-theme';
+import { chartPoints, type WeightEntry } from '@/lib/weight';
+
+const HEIGHT = 160;
+
+export function WeightChart({ list, label }: { list: WeightEntry[]; label: string }) {
+  const theme = useTheme();
+  const [width, setWidth] = useState(0);
+  const points = chartPoints(list, width, HEIGHT, 12);
+  return (
+    <View accessible accessibilityLabel={label} style={{ height: HEIGHT }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      {width > 0 && (
+        <Svg width={width} height={HEIGHT}>
+          <Polyline points={points.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={theme.accent} strokeWidth={3} strokeLinejoin="round" />
+          {points.map((p, i) => (
+            <Circle key={list[i].date} cx={p.x} cy={p.y} r={4} fill={theme.accent} />
+          ))}
+        </Svg>
+      )}
+    </View>
+  );
+}

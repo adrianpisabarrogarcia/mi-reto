@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { Button } from '@/components/button';
@@ -10,16 +11,17 @@ import { ProgressRing } from '@/components/progress-ring';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { itemTime, TimelineRow } from '@/components/timeline-row';
-import { FeaturedColors, Spacing } from '@/constants/theme';
+import { FeaturedColors, KindColors, Spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/use-now';
 import { withDishes } from '@/lib/menu';
 import { buildWeek, MAX_STAGE } from '@/lib/plan';
 import { useProfile } from '@/lib/profile-store';
 import { dateKey, needsReview, weekday } from '@/lib/progress';
 import { strings } from '@/lib/strings';
+import { formatKg } from '@/lib/weight';
 
 export default function Today() {
-  const { profile, progress, stage, answerReview, history, toggleDone, menu } = useProfile();
+  const { profile, progress, stage, answerReview, history, toggleDone, menu, weights } = useProfile();
   const now = useNow();
   if (!profile) return null;
 
@@ -58,6 +60,19 @@ export default function Today() {
           </ThemedText>
         </View>
       </Card>
+
+      <Pressable accessibilityRole="button" onPress={() => router.push('/weight')}>
+        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
+          <Ionicons name="scale-outline" size={28} color={KindColors.sport} />
+          <View style={{ flex: 1 }}>
+            <ThemedText type="smallBold">{strings.weight.card}</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {weights[date] === undefined ? strings.weight.pending : `${formatKg(weights[date])} kg`}
+            </ThemedText>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={KindColors.sport} />
+        </Card>
+      </Pressable>
 
       {featured && (
         <Animated.View key={featured.id} entering={FadeInDown}>
