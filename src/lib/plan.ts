@@ -10,6 +10,8 @@ export type PlanItem = {
   end: number;
   /** Nombre escrito por la persona (tareas y comidas). */
   name?: string;
+  /** Plato previsto en el menú. */
+  dish?: string;
   activity?: Activity;
 };
 

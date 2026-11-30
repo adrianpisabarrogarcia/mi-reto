@@ -9,6 +9,7 @@ import { TimelineRow } from '@/components/timeline-row';
 import { LevelColors, Spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/use-now';
 import { countDone, dayItems, dayPercent, dayStatus, levels } from '@/lib/history';
+import { withDishes } from '@/lib/menu';
 import { buildWeek } from '@/lib/plan';
 import { useProfile } from '@/lib/profile-store';
 import { dateKey, weekday } from '@/lib/progress';
@@ -20,7 +21,7 @@ const parseDate = (key: string) => {
 };
 
 export default function Calendar() {
-  const { profile, stage, history, toggleDone, markDay } = useProfile();
+  const { profile, stage, history, toggleDone, markDay, menu } = useProfile();
   const today = dateKey(useNow());
   const [selected, setSelected] = useState(today);
   const [month, setMonth] = useState(() => parseDate(today));
@@ -29,7 +30,7 @@ export default function Calendar() {
   const { calendar } = strings;
   const week = buildWeek(profile, stage);
   const itemsOf = (date: string) =>
-    dayItems(history[date], date, today, week[weekday(parseDate(date))].items);
+    dayItems(history[date], date, today, withDishes(week[weekday(parseDate(date))].items, menu[date]));
   const statusOf = (date: string) => dayStatus(history[date], itemsOf(date));
 
   const percentOf = (date: string) =>

@@ -1,10 +1,11 @@
 import { createContext, use, useState, type ReactNode } from 'react';
 
 import { setDay, toggleItem, type DayAction, type History } from './history';
+import type { Menu } from './menu';
 import { startingStage, type PlanItem } from './plan';
 import type { Profile } from './profile';
 import { dateKey, review, type ReviewAnswer, type SportProgress } from './progress';
-import { loadHistory, loadProfile, loadProgress, storeHistory, storeProfile, storeProgress } from './storage';
+import { loadMenu, storeMenu, loadHistory, loadProfile, loadProgress, storeHistory, storeProfile, storeProgress } from './storage';
 
 type Store = {
   profile: Profile | null;
@@ -16,6 +17,8 @@ type Store = {
   history: History;
   toggleDone: (date: string, items: PlanItem[], itemId: string) => void;
   markDay: (date: string, items: PlanItem[], action: DayAction) => void;
+  menu: Menu;
+  saveMenu: (menu: Menu) => void;
 };
 
 const ProfileContext = createContext<Store | null>(null);
@@ -38,6 +41,13 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState(loadProfile);
   const [progress, setProgress] = useState(initialProgress);
   const [history, setHistory] = useState(loadHistory);
+
+  const [menu, setMenu] = useState(loadMenu);
+
+  const saveMenu = (next: Menu) => {
+    storeMenu(next);
+    setMenu(next);
+  };
 
   const updateProgress = (next: SportProgress) => {
     storeProgress(next);
@@ -65,7 +75,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     updateProgress(review(progress, answer, dateKey(new Date())));
 
   return (
-    <ProfileContext value={{ profile, saveProfile, progress, stage, answerReview, history, toggleDone, markDay }}>
+    <ProfileContext value={{ profile, saveProfile, progress, stage, answerReview, history, toggleDone, markDay, menu, saveMenu }}>
       {children}
     </ProfileContext>
   );

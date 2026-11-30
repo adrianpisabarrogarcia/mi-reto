@@ -1,5 +1,5 @@
 export const strings = {
-  tabs: { today: 'Hoy', calendar: 'Calendario', settings: 'Ajustes' },
+  tabs: { today: 'Hoy', menu: 'Menú', calendar: 'Calendario', settings: 'Ajustes' },
   common: {
     back: 'Atrás',
     next: 'Siguiente',
@@ -96,6 +96,19 @@ export const strings = {
     clear: 'Borrar el registro del día',
     future: 'Este día aún no ha llegado. Podrás marcarlo cuando llegue.',
     estimated: 'No hay una lista guardada de ese día. Se muestra según tu horario actual.',
+  },
+  menu: {
+    title: 'Menú semanal',
+    help: 'Escribe lo que vas a comer. Se guarda solo.',
+    previous: 'Semana anterior',
+    next: 'Semana siguiente',
+    thisWeek: 'Esta semana',
+    week: (from: string, to: string) => `Del ${from} al ${to}`,
+    planned: (done: number, total: number) => `${done} de ${total} comidas planeadas`,
+    placeholder: (meal: string) => `¿Qué hay de ${meal.toLocaleLowerCase('es')}?`,
+    copy: 'Copiar la semana anterior',
+    copyHelp: 'Solo rellena los huecos vacíos.',
+    avoid: (food: string) => `Recuerda, evitas: ${food}`,
   },
   plan: {
     summaryTitle: 'Tu semana',

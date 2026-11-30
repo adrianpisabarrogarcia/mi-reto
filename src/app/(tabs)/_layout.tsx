@@ -7,12 +7,17 @@ export default function TabsLayout() {
   const colors = useTheme();
   return (
     <NativeTabs
+      labelVisibilityMode="labeled"
       backgroundColor={colors.background}
       indicatorColor={colors.accentSoft}
       labelStyle={{ selected: { color: colors.text } }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>{strings.tabs.today}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="sun.max.fill" md="today" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="menu">
+        <NativeTabs.Trigger.Label>{strings.tabs.menu}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="fork.knife" md="restaurant" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="calendar">
         <NativeTabs.Trigger.Label>{strings.tabs.calendar}</NativeTabs.Trigger.Label>

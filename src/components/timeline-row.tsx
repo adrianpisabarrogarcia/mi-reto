@@ -30,6 +30,7 @@ export function TimelineRow({ item, done, onToggle }: Props) {
       </View>
       <View style={styles.text}>
         <ThemedText style={done && styles.done} themeColor={done ? 'textSecondary' : 'text'}>{itemTitle(item)}</ThemedText>
+        {item.dish && <ThemedText type="small">{item.dish}</ThemedText>}
         <ThemedText type="small" themeColor="textSecondary">
           {itemTime(item)}
           {item.kind === 'sport' ? ` · ${strings.fields.minutes(item.end - item.start)}` : ''}

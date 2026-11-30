@@ -12,19 +12,21 @@ import { ThemedText } from '@/components/themed-text';
 import { itemTime, TimelineRow } from '@/components/timeline-row';
 import { FeaturedColors, Spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/use-now';
+import { withDishes } from '@/lib/menu';
 import { buildWeek, MAX_STAGE } from '@/lib/plan';
 import { useProfile } from '@/lib/profile-store';
 import { dateKey, needsReview, weekday } from '@/lib/progress';
 import { strings } from '@/lib/strings';
 
 export default function Today() {
-  const { profile, progress, stage, answerReview, history, toggleDone } = useProfile();
+  const { profile, progress, stage, answerReview, history, toggleDone, menu } = useProfile();
   const now = useNow();
   if (!profile) return null;
 
   const { today } = strings;
   const date = dateKey(now);
-  const plan = buildWeek(profile, stage)[weekday(now)];
+  const dayPlan = buildWeek(profile, stage)[weekday(now)];
+  const plan = { ...dayPlan, items: withDishes(dayPlan.items, menu[date]) };
   const done = history[date]?.done ?? [];
   const total = plan.items.length;
   const completed = plan.items.filter((item) => done.includes(item.id)).length;
@@ -69,6 +71,7 @@ export default function Today() {
                 <ThemedText style={{ color: '#FFFFFF', fontSize: 24, lineHeight: 30, fontWeight: 700 }}>
                   {itemTitle(featured)}
                 </ThemedText>
+                {featured.dish && <ThemedText style={{ color: '#FFFFFF' }}>{featured.dish}</ThemedText>}
                 <ThemedText style={{ color: '#FFFFFF' }}>{itemTime(featured)}</ThemedText>
               </View>
             </View>

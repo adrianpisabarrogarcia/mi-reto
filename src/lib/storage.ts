@@ -1,6 +1,7 @@
 import Storage from 'expo-sqlite/kv-store';
 
 import { fromDoneLog, type History } from './history';
+import type { Menu } from './menu';
 import { defaultProfile, toWeekSchedule, type Profile } from './profile';
 import type { SportProgress } from './progress';
 
@@ -56,5 +57,10 @@ export const storeHistory = (value: History) =>
 export const loadProgress = () => read<SportProgress>(PROGRESS_KEY);
 export const storeProgress = (value: SportProgress) =>
   Storage.setItemSync(PROGRESS_KEY, JSON.stringify(value));
+
+const MENU_KEY = 'menu.v1';
+
+export const loadMenu = () => read<Menu>(MENU_KEY) ?? {};
+export const storeMenu = (value: Menu) => Storage.setItemSync(MENU_KEY, JSON.stringify(value));
 
 export const clearDraft = () => Storage.removeItemSync(DRAFT_KEY);
