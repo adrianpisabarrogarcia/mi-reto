@@ -32,6 +32,7 @@ export const Colors = {
 export const KindColors = {
   wake: '#C98A2E',
   weight: '#2F8F9D',
+  task: '#B8872B',
   work: '#5B7DB1',
   partner: '#C26A7C',
   meal: '#C8743F',
@@ -44,6 +45,7 @@ export const KindColors = {
 export const FeaturedColors = {
   wake: '#8F5E14',
   weight: '#1F6570',
+  task: '#7A5A14',
   work: '#3F5F91',
   partner: '#9C4458',
   meal: '#96502A',

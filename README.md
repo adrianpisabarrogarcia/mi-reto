@@ -13,6 +13,7 @@ Hecha con [Expo](https://expo.dev) (React Native) y TypeScript. Los datos se gua
 - **Menú** semanal con platos reutilizables y copia de la semana anterior.
 - Tema claro, oscuro o automático, ilustraciones propias y animaciones.
 - Pestaña de peso con registro diario, gráfico por periodos, tendencia, medias por mes y objetivo con fecha.
+- Tareas del día a día, programables para otros días y que se pueden posponer.
 - **Calendario** con el cumplimiento de cada día.
 
 ## Pendiente

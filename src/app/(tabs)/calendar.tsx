@@ -10,6 +10,7 @@ import { TimelineRow } from '@/components/timeline-row';
 import { LevelColors, Spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/use-now';
 import { countDone, dayItems, dayPercent, dayStatus, levels, withWeighIn } from '@/lib/history';
+import { TASK_PREFIX, tasksOn, withTasks } from '@/lib/tasks';
 import { withDishes } from '@/lib/menu';
 import { buildWeek } from '@/lib/plan';
 import { useProfile } from '@/lib/profile-store';
@@ -23,7 +24,7 @@ const parseDate = (key: string) => {
 };
 
 export default function Calendar() {
-  const { profile, stage, history, toggleDone, markDay, menu, weights } = useProfile();
+  const { profile, stage, history, toggleDone, markDay, menu, weights, tasks } = useProfile();
   const today = dateKey(useNow());
   const [selected, setSelected] = useState(today);
   const [month, setMonth] = useState(() => parseDate(today));
@@ -32,7 +33,7 @@ export default function Calendar() {
   const { calendar } = strings;
   const week = buildWeek(profile, stage);
   const itemsOf = (date: string) =>
-    dayItems(history[date], date, today, withDishes(week[weekday(parseDate(date))].items, menu[date]));
+    dayItems(history[date], date, today, withTasks(withDishes(week[weekday(parseDate(date))].items, menu[date]), tasks, date));
   const recordOf = (date: string) => withWeighIn(history[date], weights[date] !== undefined);
   const statusOf = (date: string) => dayStatus(recordOf(date), itemsOf(date));
 
@@ -99,6 +100,24 @@ export default function Calendar() {
         )}
       </View>
 
+      {isFuture && (
+        <>
+          {tasksOn(tasks, selected).map((task) => (
+            <TimelineRow
+              key={task.id}
+              item={withTasks([], [task], selected)[0]}
+              done={false}
+              onToggle={() => router.push({ pathname: '/task', params: { id: task.id } })}
+              onEdit={() => router.push({ pathname: '/task', params: { id: task.id } })}
+            />
+          ))}
+          {tasksOn(tasks, selected).length === 0 && <ThemedText type="small" themeColor="textSecondary">{strings.tasks.emptyDay}</ThemedText>}
+          <View style={{ flexDirection: 'row' }}>
+            <Button label={strings.tasks.add} onPress={() => router.push({ pathname: '/task', params: { date: selected } })} />
+          </View>
+        </>
+      )}
+
       {!isFuture && (
         <>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
@@ -110,6 +129,7 @@ export default function Calendar() {
               <TimelineRow
                 key={item.id}
                 item={withWeightDetail([item], weights[selected])[0]}
+                onEdit={item.kind === 'task' ? () => router.push({ pathname: '/task', params: { id: item.id.slice(TASK_PREFIX.length) } }) : undefined}
                 done={record?.done.includes(item.id) ?? false}
                 onToggle={() => {
                   // Sin peso apuntado, se abre Peso en ese día.
@@ -120,6 +140,11 @@ export default function Calendar() {
               />
             ))}
           </View>
+          {selected === today && (
+            <View style={{ flexDirection: 'row' }}>
+              <Button secondary label={strings.tasks.add} onPress={() => router.push({ pathname: '/task', params: { date: selected } })} />
+            </View>
+          )}
           {history[selected] && (
             <View style={{ flexDirection: 'row' }}>
               <Button secondary label={calendar.clear} onPress={() => markDay(selected, items, 'clear')} />

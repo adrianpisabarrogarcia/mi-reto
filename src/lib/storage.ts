@@ -1,6 +1,7 @@
 import Storage from 'expo-sqlite/kv-store';
 
 import { fromDoneLog, type History } from './history';
+import type { Task } from './tasks';
 import type { Menu } from './menu';
 import type { WeightGoal, Weights } from './weight';
 import { addSnacks, defaultProfile, toWeekSchedule, type Profile } from './profile';
@@ -123,6 +124,11 @@ const THEME_KEY = 'themeMode';
 
 export const loadThemeMode = () => read<ThemeMode>(THEME_KEY) ?? 'auto';
 export const storeThemeMode = (value: ThemeMode) => write(THEME_KEY, JSON.stringify(value));
+
+const TASKS_KEY = 'tasks.v1';
+
+export const loadTasks = () => read<Task[]>(TASKS_KEY) ?? [];
+export const storeTasks = (value: Task[]) => write(TASKS_KEY, JSON.stringify(value));
 
 export function clearDraft() {
   remove(DRAFT_KEY);

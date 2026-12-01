@@ -14,6 +14,7 @@ Primera versión. Todavía no se ha publicado ni probado en un móvil real.
 - **Horarios** distintos cada día para el trabajo y el tiempo en pareja.
 - **Plan semanal** creado con reglas, que busca huecos para el deporte y las tareas de casa.
 - **Deporte** propuesto por la app, con revisión cada dos semanas, o con días, actividad y duración elegidos a mano. Actividades nuevas: gimnasio, pádel, fútbol y yoga.
+- **Tareas del día a día:** se añaden desde Hoy o desde el Calendario, con hora opcional, cuentan en el porcentaje, se pueden programar para otros días o posponer, y las de días anteriores sin hacer aparecen como pendientes.
 - **Pantalla Hoy** con anillo de progreso, actividad destacada con el color de su categoría y todo marcable.
 - **Calendario** con una escala de colores según el porcentaje cumplido.
 - **Menú semanal** con platos reutilizables y copia de la semana anterior.

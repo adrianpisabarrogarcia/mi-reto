@@ -1,6 +1,6 @@
 import type { Activity, Day, DayPeriod, Profile, Session, Time } from './profile';
 
-export type Kind = 'wake' | 'weight' | 'work' | 'partner' | 'meal' | 'sport' | 'chore' | 'bed';
+export type Kind = 'wake' | 'weight' | 'task' | 'work' | 'partner' | 'meal' | 'sport' | 'chore' | 'bed';
 
 /** `start` y `end` son minutos desde las 00:00 del día; pueden pasar de 1440 tras medianoche. */
 export type PlanItem = {
@@ -13,6 +13,8 @@ export type PlanItem = {
   /** Plato previsto en el menú. */
   dish?: string;
   activity?: Activity;
+  /** Tarea sin hora: se muestra aparte y no se coloca en la línea del día. */
+  untimed?: boolean;
 };
 
 export type Unplaced = { kind: 'sport' | 'chore'; name?: string };

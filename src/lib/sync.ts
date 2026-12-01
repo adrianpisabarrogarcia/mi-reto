@@ -8,6 +8,7 @@ export const SYNC_KEYS = [
   'log.v1',
   'sportProgress.v1',
   'menu.v1',
+  'tasks.v1',
   'weights.v1',
   'weightGoal.v1',
   'menuCriteria.v1',

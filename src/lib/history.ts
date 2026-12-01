@@ -41,6 +41,16 @@ export function levelOf(percent: number): Level {
   return (['low', 'medium', 'good', 'high'] as const)[Math.floor(percent / 25)];
 }
 
+/** Quita una actividad de un día, tanto de lo marcado como de su lista. */
+export function dropFromDay(history: History, date: string, itemId: string): History {
+  const record = history[date];
+  if (!record) return history;
+  const done = record.done.filter((id) => id !== itemId);
+  const items = record.items?.filter((item) => item.id !== itemId);
+  // Sin nada marcado ni «no he cumplido», el día vuelve a estar sin registrar.
+  return withRecord(history, date, done.length || record.missed ? { ...record, items, done } : null);
+}
+
 function withRecord(history: History, date: string, record: DayRecord | null): History {
   const next = { ...history };
   if (record) next[date] = record;

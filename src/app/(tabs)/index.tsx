@@ -16,6 +16,8 @@ import { itemTime, TimelineRow } from '@/components/timeline-row';
 import { FeaturedColors, Spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/use-now';
 import { useDriveSync } from '@/lib/drive-sync';
+import type { PlanItem } from '@/lib/plan';
+import { overdue, TASK_PREFIX, withTasks } from '@/lib/tasks';
 import { withDishes } from '@/lib/menu';
 import { buildWeek, MAX_STAGE } from '@/lib/plan';
 import { useProfile } from '@/lib/profile-store';
@@ -25,7 +27,7 @@ import { withWeighIn } from '@/lib/history';
 import { withWeightDetail } from '@/lib/weigh-in';
 
 export default function Today() {
-  const { profile, progress, stage, answerReview, history, toggleDone, menu, weights } = useProfile();
+  const { profile, progress, stage, answerReview, history, toggleDone, menu, weights, tasks, postponeTask } = useProfile();
   const now = useNow();
   const drive = useDriveSync();
   // Cambia cada vez que se completa el día, para lanzar el confeti.
@@ -35,16 +37,28 @@ export default function Today() {
   const { today } = strings;
   const date = dateKey(now);
   const dayPlan = buildWeek(profile, stage)[weekday(now)];
-  const plan = { ...dayPlan, items: withDishes(dayPlan.items, menu[date]) };
+  const plan = { ...dayPlan, items: withTasks(withDishes(dayPlan.items, menu[date]), tasks, date) };
   const done = withWeighIn(history[date], weights[date] !== undefined)?.done ?? [];
   const total = plan.items.length;
   const completed = plan.items.filter((item) => done.includes(item.id)).length;
 
   const minute = now.getHours() * 60 + now.getMinutes();
-  const pending = plan.items.filter((i) => !done.includes(i.id));
+  const pending = plan.items.filter((i) => !i.untimed && !done.includes(i.id));
   // Si hay solapes (comer en el trabajo), manda lo que empezó más tarde.
   const current = pending.findLast((i) => i.start <= minute && minute < i.end);
   const featured = current ?? pending.find((i) => i.start > minute);
+
+  const texts = strings.tasks;
+  const late = overdue(tasks, history, date);
+  const renderRow = (item: PlanItem) => (
+    <TimelineRow
+      key={item.id}
+      item={withWeightDetail([item], weights[date])[0]}
+      done={done.includes(item.id)}
+      onToggle={() => toggle(item.id)}
+      onEdit={item.kind === 'task' ? () => router.push({ pathname: '/task', params: { id: item.id.slice(TASK_PREFIX.length) } }) : undefined}
+    />
+  );
 
   const toggle = (itemId: string) => {
     // Pesarte se completa apuntando el peso.
@@ -126,11 +140,37 @@ export default function Today() {
         <ThemedText key={i} type="small">⚠️ {strings.plan.noRoom(u.name ?? strings.kinds[u.kind])}</ThemedText>
       ))}
 
+      {late.length > 0 && (
+        <Card>
+          <ThemedText type="smallBold">{texts.overdueTitle}</ThemedText>
+          {late.slice(0, 5).map((task) => (
+            <View key={task.id} style={{ gap: Spacing.one }}>
+              <ThemedText type="small">{texts.overdueFrom(task.title, task.date.split('-').reverse().slice(0, 2).join('/'))}</ThemedText>
+              <View style={{ flexDirection: 'row', gap: Spacing.two }}>
+                <Button secondary label={texts.doToday} onPress={() => postponeTask(task.id, date)} />
+                <Button secondary label={strings.tasks.edit} onPress={() => router.push({ pathname: '/task', params: { id: task.id } })} />
+              </View>
+            </View>
+          ))}
+        </Card>
+      )}
+
       <ThemedText style={{ fontSize: 20, fontWeight: 700 }}>{today.plan}</ThemedText>
       <View style={{ gap: Spacing.two }}>
-        {plan.items.map((item) => (
-          <TimelineRow key={item.id} item={withWeightDetail([item], weights[date])[0]} done={done.includes(item.id)} onToggle={() => toggle(item.id)} />
-        ))}
+        {plan.items.filter((item) => !item.untimed).map((item) => renderRow(item))}
+      </View>
+
+      {plan.items.some((item) => item.untimed) && (
+        <>
+          <ThemedText style={{ fontSize: 20, fontWeight: 700 }}>{texts.untimedTitle}</ThemedText>
+          <View style={{ gap: Spacing.two }}>
+            {plan.items.filter((item) => item.untimed).map((item) => renderRow(item))}
+          </View>
+        </>
+      )}
+
+      <View style={{ flexDirection: 'row' }}>
+        <Button secondary label={texts.add} onPress={() => router.push({ pathname: '/task', params: { date } })} />
       </View>
     </Screen>
   );

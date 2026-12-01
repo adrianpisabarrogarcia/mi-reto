@@ -15,6 +15,7 @@ function Navigator() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={onboarded}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="task" options={{ presentation: 'modal', headerShown: false }} />
         <Stack.Screen name="settings/[section]" options={{ headerShown: true, title: '' }} />
       </Stack.Protected>
       <Stack.Protected guard={!onboarded}>
