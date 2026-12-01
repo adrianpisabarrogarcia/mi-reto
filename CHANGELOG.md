@@ -32,6 +32,8 @@ Primera versión. Todavía no se ha publicado ni probado en un móvil real.
 ### Corregido
 
 - La compilación de la APK autónoma fallaba al aplicar el tema fuera del móvil.
+- En la APK autónoma, la optimización del código eliminaba partes de ML Kit y rompía la consulta a Gemini Nano.
+- Al conectar con Google, si la conexión no se completa ahora se muestra un mensaje.
 
 ### Pendiente
 

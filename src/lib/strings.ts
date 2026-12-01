@@ -187,6 +187,7 @@ export const strings = {
       downloadable: 'Tu móvil admite Gemini Nano, pero falta descargar el modelo. Mejor con wifi.',
       downloading: 'El modelo se está descargando. Vuelve a esta pantalla más tarde.',
     },
+    device: (model: string, android: string) => `Dispositivo: ${model} · Android ${android}`,
     download: 'Descargar modelo',
     downloading: 'Descargando el modelo… No cierres la app.',
     placeholder: 'Tus criterios: cenas rápidas, pescado dos veces…',

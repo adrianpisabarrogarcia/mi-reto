@@ -1,3 +1,4 @@
+import * as Device from 'expo-device';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
@@ -107,6 +108,11 @@ export function AiMenu({ requests, menu, avoid, onAccept }: Props) {
       <ThemedText type="smallBold">{texts.title}</ThemedText>
       {status !== 'available' && (
         <ThemedText type="small" themeColor="textSecondary">{texts.status[status]}</ThemedText>
+      )}
+      {(status === 'unavailable' || status === 'checking') && (
+        <ThemedText type="small" themeColor="textSecondary">
+          {texts.device(Device.modelName ?? '?', Device.osVersion ?? '?')}
+        </ThemedText>
       )}
       {status === 'downloadable' && !working && (
         <View style={{ flexDirection: 'row' }}>
