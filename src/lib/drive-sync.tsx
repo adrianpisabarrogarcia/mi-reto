@@ -1,6 +1,7 @@
 import { createContext, use, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
+import { strings } from './strings';
 import { deleteBackups, readBackup, writeBackup } from './drive';
 import * as auth from './google-auth';
 import { applySnapshot, collectSnapshot, loadSyncState, onDataChange, storeSyncState } from './storage';
@@ -130,7 +131,8 @@ export function DriveSyncProvider({ children }: { children: (revision: number) =
     connect: () =>
       run(async () => {
         const account = await auth.connect();
-        if (!account) return;
+        // Google responde igual si se cancela que si el acceso de la app no está configurado.
+        if (!account) throw new Error(strings.drive.notCompleted);
         const previous = loadSyncState();
         const next =
           previous?.account === account ? previous : { account, base: null, syncedAt: null };

@@ -217,6 +217,8 @@ export const strings = {
     last: (date: string) => `Última sincronización: ${date}`,
     connect: 'Conectar con Google',
     reconnect: 'Volver a conectar',
+    notCompleted:
+      'No se ha completado la conexión. Si cancelaste, vuelve a intentarlo. Si elegiste tu cuenta y vuelve a pedirte conectar, Google no reconoce esta app: hay que dar de alta el acceso en Google Cloud con el paquete com.mireto.app y la huella SHA-1 de la firma de la APK.',
     conflict:
       'Los datos de este móvil y los de Drive son distintos. No se ha cambiado nada. La opción que elijas sustituirá por completo a la otra; no se mezclan.',
     conflictNotice: 'La copia de Drive necesita que elijas. Toca para ir a Ajustes.',
