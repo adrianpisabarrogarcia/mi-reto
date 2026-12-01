@@ -2,13 +2,15 @@ import * as Device from 'expo-device';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
-import GeminiNano, { type NanoStatus } from '../../modules/gemini-nano';
+import GeminiNano, { type DownloadEvent, type NanoStatus } from '../../modules/gemini-nano';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { ProgressBar } from '@/components/progress-bar';
 import { Input } from '@/components/form/controls';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
+import { formatBytes, percent } from '@/lib/bytes';
 import { buildPrompt, mentionedAvoided, parseResponse, type DayRequest } from '@/lib/ai-menu';
 import { setDish, type Menu } from '@/lib/menu';
 import { loadCriteria, storeCriteria } from '@/lib/storage';
@@ -35,29 +37,56 @@ export function AiMenu({ requests, menu, avoid, onAccept }: Props) {
   const [working, setWorking] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const cancelled = useRef(false);
+  const [progress, setProgress] = useState<{ downloaded: number; total?: number } | null>(null);
+  const total = useRef<number | undefined>(undefined);
+
+  // Avisos de la descarga del modelo.
+  useEffect(() => {
+    const subscription = GeminiNano?.addListener('onDownload', (event: DownloadEvent) => {
+      if (event.state === 'started') total.current = event.total;
+      if (event.state === 'completed') return setProgress(null);
+      setProgress((previous) => ({
+        downloaded: event.downloaded ?? previous?.downloaded ?? 0,
+        total: total.current,
+      }));
+    });
+    return () => subscription?.remove();
+  }, []);
 
   useEffect(() => {
     cancelled.current = false;
-    GeminiNano?.getStatus().then(setStatus, (error) => {
-      setStatus('unavailable');
-      setMessage(String(error));
-    });
+    GeminiNano?.getStatus().then(
+      (current) => {
+        setStatus(current);
+        // Si el modelo ya se estaba descargando, nos enganchamos para ver cómo va.
+        if (current === 'downloading') void download();
+      },
+      (error) => {
+        setStatus('unavailable');
+        setMessage(String(error));
+      },
+    );
     return () => {
       cancelled.current = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const download = async () => {
+  async function download() {
     setMessage(null);
+    setProgress(null);
+    setStatus('downloading');
     setWorking(texts.downloading);
     try {
       await GeminiNano!.download();
       setStatus(await GeminiNano!.getStatus());
     } catch (error) {
       setMessage(texts.failed(String(error)));
+      setStatus(await GeminiNano!.getStatus().catch(() => 'unavailable' as const));
     }
+    setProgress(null);
     setWorking(null);
-  };
+  }
 
   const propose = async () => {
     cancelled.current = false;
@@ -144,7 +173,15 @@ export function AiMenu({ requests, menu, avoid, onAccept }: Props) {
           )}
         </>
       )}
-      {working && (
+      {working && progress && (
+        <>
+          <ProgressBar ratio={(percent(progress.downloaded, progress.total) ?? 0) / 100} />
+          <ThemedText type="small" accessibilityLiveRegion="polite">
+            {texts.progress(formatBytes(progress.downloaded), progress.total ? formatBytes(progress.total) : null, percent(progress.downloaded, progress.total))}
+          </ThemedText>
+        </>
+      )}
+      {working && !progress && (
         <>
           <ActivityIndicator color={theme.accent} />
           <ThemedText type="small" accessibilityLiveRegion="polite">{working}</ThemedText>

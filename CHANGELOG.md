@@ -26,7 +26,7 @@ Primera versión. Todavía no se ha publicado ni probado en un móvil real.
 
 ### En pruebas
 
-- **Propuesta de menú con Gemini Nano**, procesada en el móvil. Compila, pero falta probarla en un dispositivo compatible.
+- **Propuesta de menú con Gemini Nano**, procesada en el móvil, con progreso de la descarga del modelo. Compila, pero falta probarla en un dispositivo compatible.
 - **Copia en Google Drive** con aviso si hay cambios en los dos lados. Compila, pero falta configurar el acceso en Google Cloud y probarla.
 
 ### Corregido

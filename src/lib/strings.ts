@@ -188,6 +188,8 @@ export const strings = {
       downloading: 'El modelo se está descargando. Vuelve a esta pantalla más tarde.',
     },
     device: (model: string, android: string) => `Dispositivo: ${model} · Android ${android}`,
+    progress: (done: string, total: string | null, percent: number | null) =>
+      total && percent !== null ? `Descargados ${done} de ${total} (${percent} %)` : `Descargados ${done}`,
     download: 'Descargar modelo',
     downloading: 'Descargando el modelo… No cierres la app.',
     placeholder: 'Tus criterios: cenas rápidas, pescado dos veces…',

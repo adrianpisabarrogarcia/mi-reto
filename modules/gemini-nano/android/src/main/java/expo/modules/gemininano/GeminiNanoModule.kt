@@ -14,6 +14,9 @@ class GeminiNanoModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("GeminiNano")
 
+    // Avisos de la descarga: state = started | progress | completed. `total` solo llega al empezar.
+    Events("onDownload")
+
     AsyncFunction("getStatus") Coroutine { ->
       when (model.checkStatus()) {
         FeatureStatus.AVAILABLE -> "available"
@@ -24,8 +27,22 @@ class GeminiNanoModule : Module() {
     }
 
     AsyncFunction("download") Coroutine { ->
+      var lastSent = 0L
       model.download().collect { status ->
-        if (status is DownloadStatus.DownloadFailed) throw status.e
+        when (status) {
+          is DownloadStatus.DownloadStarted ->
+            sendEvent("onDownload", mapOf("state" to "started", "total" to status.bytesToDownload))
+          is DownloadStatus.DownloadProgress -> {
+            // Como mucho cuatro avisos por segundo, para no saturar la app.
+            val now = System.currentTimeMillis()
+            if (now - lastSent >= 250) {
+              lastSent = now
+              sendEvent("onDownload", mapOf("state" to "progress", "downloaded" to status.totalBytesDownloaded))
+            }
+          }
+          is DownloadStatus.DownloadFailed -> throw status.e
+          else -> sendEvent("onDownload", mapOf("state" to "completed"))
+        }
       }
     }
 
