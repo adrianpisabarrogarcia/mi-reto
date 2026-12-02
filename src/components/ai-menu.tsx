@@ -7,7 +7,7 @@ import GeminiNano, { type DownloadEvent, type NanoStatus } from '../../modules/g
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { ProgressBar } from '@/components/progress-bar';
-import { Input } from '@/components/form/controls';
+import { Chip, Input } from '@/components/form/controls';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
 import { formatBytes, percent } from '@/lib/bytes';
@@ -26,9 +26,16 @@ type Props = {
   onAccept: (menu: Menu) => void;
 };
 
-export function AiMenu({ requests, menu, avoid, onAccept }: Props) {
+export function AiMenu({ requests: allRequests, menu, avoid, onAccept }: Props) {
   const theme = useTheme();
   const texts = strings.ai;
+  // Qué comidas proponer. null = todas las que tienen hueco.
+  const [chosen, setChosen] = useState<string[] | null>(null);
+  const mealOptions = [...new Map(allRequests.flatMap((r) => r.meals).map((m) => [m.id, m])).values()];
+  const selected = chosen ?? mealOptions.map((m) => m.id);
+  const requests = allRequests
+    .map((r) => ({ ...r, meals: r.meals.filter((m) => selected.includes(m.id)) }))
+    .filter((r) => r.meals.length > 0);
   const [status, setStatus] = useState<NanoStatus | 'checking' | 'unsupported'>(
     GeminiNano ? 'checking' : 'unsupported',
   );
@@ -194,7 +201,22 @@ export function AiMenu({ requests, menu, avoid, onAccept }: Props) {
             }}
           />
           <ThemedText type="small" themeColor="textSecondary">{texts.warning}</ThemedText>
-          {requests.length === 0 && <ThemedText type="small">{texts.nothing}</ThemedText>}
+          {mealOptions.length > 1 && (
+            <>
+              <ThemedText type="smallBold">{texts.which}</ThemedText>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {mealOptions.map((meal) => (
+                  <Chip
+                    key={meal.id}
+                    label={meal.name}
+                    selected={selected.includes(meal.id)}
+                    onPress={() => setChosen(selected.includes(meal.id) ? selected.filter((id) => id !== meal.id) : [...selected, meal.id])}
+                  />
+                ))}
+              </View>
+            </>
+          )}
+          {requests.length === 0 && <ThemedText type="small">{allRequests.length === 0 ? texts.nothing : texts.noneSelected}</ThemedText>}
           {!working && (
             <View style={{ flexDirection: 'row' }}>
               <Button

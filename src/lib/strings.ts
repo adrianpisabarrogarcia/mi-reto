@@ -118,6 +118,8 @@ export const strings = {
     week: (from: string, to: string) => `Del ${from} al ${to}`,
     planned: (done: number, total: number) => `${done} de ${total} comidas planeadas`,
     placeholder: (meal: string) => `¿Qué hay de ${meal.toLocaleLowerCase('es')}?`,
+    repeat: (days: number) =>
+      days === 1 ? 'Repetir en el hueco que queda de esta semana' : `Repetir en los ${days} huecos de esta semana`,
     copy: 'Copiar la semana anterior',
     copyHelp: 'Solo rellena los huecos vacíos.',
     avoid: (food: string) => `Recuerda, evitas: ${food}`,
@@ -198,8 +200,10 @@ export const strings = {
     download: 'Descargar modelo',
     downloading: 'Descargando el modelo… No cierres la app.',
     placeholder: 'Tus criterios: cenas rápidas, pescado dos veces…',
+    which: '¿Para qué comidas?',
+    noneSelected: 'Elige al menos una comida.',
     warning:
-      'La petición se procesa en el móvil. La IA puede equivocarse: si tienes alergias, comprueba siempre los ingredientes.',
+      'La petición se procesa en el móvil. Solo rellena los huecos, sin cambiar lo que ya escribiste. La IA puede equivocarse y no sigue bien reglas como «todos los días»: para algo fijo, escribe el plato y usa «Repetir en los huecos». Si tienes alergias, comprueba siempre los ingredientes.',
     propose: 'Proponer platos para los huecos',
     again: 'Proponer otra vez',
     nothing: 'No quedan huecos desde hoy en esta semana.',

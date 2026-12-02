@@ -2,7 +2,7 @@
   "expo": {
     "name": "Mi Reto",
     "slug": "mi-reto",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "mireto",
@@ -18,7 +18,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.mireto.app"
+      "package": "com.mireto.app",
+      "versionCode": 2
     },
     "web": {
       "output": "single",

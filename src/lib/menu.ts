@@ -39,6 +39,15 @@ export function copyPreviousWeek(menu: Menu, dates: string[]): Menu {
   return next;
 }
 
+/** Fechas, desde `from`, en las que esa comida está sin plato. */
+export const emptyDays = (menu: Menu, dates: string[], mealId: string, from: string) =>
+  dates.filter((date) => date >= from && !menu[date]?.[mealId]?.trim());
+
+/** Pone el mismo plato en los huecos de esa comida, desde `from`. No pisa lo ya escrito. */
+export function repeatDish(menu: Menu, dates: string[], mealId: string, dish: string, from: string): Menu {
+  return emptyDays(menu, dates, mealId, from).reduce((next, date) => setDish(next, date, mealId, dish), menu);
+}
+
 /** ¿Copiar la semana anterior añadiría algún plato? */
 export const canCopyPreviousWeek = (menu: Menu, dates: string[]) =>
   dates.some((date) =>

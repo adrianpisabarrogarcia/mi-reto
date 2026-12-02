@@ -12,7 +12,7 @@ import { ThemedText } from '@/components/themed-text';
 import { KindColors, Spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/use-now';
 import { useTheme } from '@/hooks/use-theme';
-import { addDays, canCopyPreviousWeek, copyPreviousWeek, setDish, suggestions, weekDates } from '@/lib/menu';
+import { addDays, canCopyPreviousWeek, copyPreviousWeek, emptyDays, repeatDish, setDish, suggestions, weekDates } from '@/lib/menu';
 import { formatTime } from '@/lib/profile';
 import { useProfile } from '@/lib/profile-store';
 import { dateKey } from '@/lib/progress';
@@ -129,6 +129,15 @@ export default function WeeklyMenu() {
               value={dish}
               onChangeText={(text) => saveMenu(setDish(menu, selected, meal.id, text))}
             />
+            {dish.trim() !== '' && emptyDays(menu, dates, meal.id, today).length > 0 && (
+              <View style={{ flexDirection: 'row' }}>
+                <Button
+                  secondary
+                  label={texts.repeat(emptyDays(menu, dates, meal.id, today).length)}
+                  onPress={() => saveMenu(repeatDish(menu, dates, meal.id, dish, today))}
+                />
+              </View>
+            )}
             {options.length > 0 && (
               <View style={styles.suggestions}>
                 {options.map((option) => (
