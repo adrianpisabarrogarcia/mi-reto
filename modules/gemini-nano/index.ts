@@ -9,6 +9,7 @@ type GeminiNano = {
   getStatus(): Promise<NanoStatus>;
   download(): Promise<void>;
   generate(prompt: string): Promise<string>;
+  simulateDownload(): Promise<void>;
   addListener(event: 'onDownload', listener: (event: DownloadEvent) => void): { remove(): void };
 };
 

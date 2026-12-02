@@ -190,6 +190,11 @@ export const strings = {
     device: (model: string, android: string) => `Dispositivo: ${model} · Android ${android}`,
     progress: (done: string, total: string | null, percent: number | null) =>
       total && percent !== null ? `Descargados ${done} de ${total} (${percent} %)` : `Descargados ${done}`,
+    noProgress: 'Android no ha enviado todavía el porcentaje. La descarga puede seguir en marcha.',
+    diagnostic: (count: number, state: string, seconds: number | null) =>
+      count === 0
+        ? 'Avisos de descarga recibidos: ninguno'
+        : `Avisos recibidos: ${count} · último: ${state}${seconds === null ? '' : ` · hace ${seconds} s`}`,
     download: 'Descargar modelo',
     downloading: 'Descargando el modelo… No cierres la app.',
     placeholder: 'Tus criterios: cenas rápidas, pescado dos veces…',

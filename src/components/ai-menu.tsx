@@ -39,10 +39,14 @@ export function AiMenu({ requests, menu, avoid, onAccept }: Props) {
   const cancelled = useRef(false);
   const [progress, setProgress] = useState<{ downloaded: number; total?: number } | null>(null);
   const total = useRef<number | undefined>(undefined);
+  // Diagnóstico: cuántos avisos de la descarga han llegado y cuándo fue el último.
+  const [events, setEvents] = useState({ count: 0, state: '', at: 0 });
+  const [now, setNow] = useState(() => Date.now());
 
   // Avisos de la descarga del modelo.
   useEffect(() => {
     const subscription = GeminiNano?.addListener('onDownload', (event: DownloadEvent) => {
+      setEvents((e) => ({ count: e.count + 1, state: event.state, at: Date.now() }));
       if (event.state === 'started') total.current = event.total;
       if (event.state === 'completed') return setProgress(null);
       setProgress((previous) => ({
@@ -71,6 +75,22 @@ export function AiMenu({ requests, menu, avoid, onAccept }: Props) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Mientras se descarga: reloj para el diagnóstico y comprobación del estado, por si no llegan avisos.
+  useEffect(() => {
+    if (!working || status !== 'downloading') return;
+    const timer = setInterval(() => {
+      setNow(Date.now());
+      void GeminiNano?.getStatus().then((current) => {
+        if (current === 'available') {
+          setStatus('available');
+          setProgress(null);
+          setWorking(null);
+        }
+      });
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [working, status]);
 
   async function download() {
     setMessage(null);
@@ -134,7 +154,20 @@ export function AiMenu({ requests, menu, avoid, onAccept }: Props) {
 
   return (
     <Card>
-      <ThemedText type="smallBold">{texts.title}</ThemedText>
+      <ThemedText
+        type="smallBold"
+        onLongPress={() => {
+          setStatus('downloading');
+          setWorking(texts.downloading);
+          setProgress(null);
+          GeminiNano?.simulateDownload().finally(() => {
+            setWorking(null);
+            setProgress(null);
+            setStatus('unavailable');
+          });
+        }}>
+        {texts.title}
+      </ThemedText>
       {status !== 'available' && (
         <ThemedText type="small" themeColor="textSecondary">{texts.status[status]}</ThemedText>
       )}
@@ -184,6 +217,7 @@ export function AiMenu({ requests, menu, avoid, onAccept }: Props) {
       {working && !progress && (
         <>
           <ActivityIndicator color={theme.accent} />
+          <ThemedText type="small" themeColor="textSecondary">{texts.noProgress}</ThemedText>
           <ThemedText type="small" accessibilityLiveRegion="polite">{working}</ThemedText>
           {status === 'available' && (
             <View style={{ flexDirection: 'row' }}>
@@ -191,6 +225,11 @@ export function AiMenu({ requests, menu, avoid, onAccept }: Props) {
             </View>
           )}
         </>
+      )}
+      {working && status === 'downloading' && (
+        <ThemedText type="small" themeColor="textSecondary">
+          {texts.diagnostic(events.count, events.state, events.at ? Math.max(0, Math.round((now - events.at) / 1000)) : null)}
+        </ThemedText>
       )}
       {message && <ThemedText type="small">{message}</ThemedText>}
       {proposals.map((p) => (

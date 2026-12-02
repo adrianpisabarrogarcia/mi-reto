@@ -46,6 +46,17 @@ class GeminiNanoModule : Module() {
       }
     }
 
+    // Descarga simulada para comprobar que los avisos llegan a la pantalla. No usa Gemini Nano.
+    AsyncFunction("simulateDownload") Coroutine { ->
+      val total = 1_000_000_000L
+      sendEvent("onDownload", mapOf("state" to "started", "total" to total))
+      for (step in 1..10) {
+        kotlinx.coroutines.delay(400)
+        sendEvent("onDownload", mapOf("state" to "progress", "downloaded" to total / 10 * step))
+      }
+      sendEvent("onDownload", mapOf("state" to "completed"))
+    }
+
     AsyncFunction("generate") Coroutine { prompt: String ->
       model.generateContent(prompt).candidates.firstOrNull()?.text ?: ""
     }
